@@ -17,6 +17,10 @@ database pipeline.
 - `fetch_nus_carparks.py`: downloads the structured NUS campus-map carpark
   endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
   published weekday/Saturday per-minute rate windows.
+- `fetch_official_campus_rates.py`: downloads maintained official rate pages
+  for NTU, SUTD, and LASALLE, then overlays rates onto matching Parking Kaki
+  IDs without creating duplicate locations. It fails closed when a page or
+  stable target changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
@@ -94,6 +98,7 @@ python src/data_pipeline/fetch_nparks_carparks.py
 python src/data_pipeline/fetch_nus_carparks.py
 python src/data_pipeline/fetch_smu_carparks.py
 python src/data_pipeline/fetch_parking_kaki_carparks.py
+python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
 ```
 
@@ -120,6 +125,24 @@ checked against on-site signage. It does expose a separate live endpoint, but
 this release intentionally imports its inventory as static records: the live
 feed covers only a subset of the catalogue and does not make every private
 location availability-capable.
+
+The official campus rate overlay is deliberately rate-only: the current
+Parking Kaki feed already contains the matching NTU, SUTD, and LASALLE
+locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
+publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
+residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
+publishes a public motor-vehicle rate and a daily lunch-time free period.
+LASALLE's [McNally Campus page](https://www.lasalle.edu.sg/campuses/mcnally-campus/)
+publishes three car tariff bands. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
+only says that nearby public parking is limited; it does not publish a campus
+tariff or a dedicated public carpark, so SIT is not added speculatively.
+
+Run `fetch_official_campus_rates.py` after a Parking Kaki refresh. The parser
+uses the official pages as the maintained source and records the refresh date;
+the runtime adapter hides these rates after 60 days. For an offline review,
+pass `--fixture-dir src/data_pipeline/fixtures/official_campus_rates` and an
+explicit `--as-of` date. Website scraping remains a last-resort path: no
+Cloudflare-protected third-party pages are bypassed or bundled.
 
 OpenStreetMap is a community-maintained map released under the Open Data
 Commons Open Database License. Its parking tags describe mapped facilities,

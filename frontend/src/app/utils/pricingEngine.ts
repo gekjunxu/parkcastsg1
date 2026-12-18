@@ -255,6 +255,15 @@ function parseRateSegment(segment: string): ParsedTextRate | null {
   match = lower.match(/\$([0-9.]+).*?1st(?:\s?[0-9])?\s?hr/);
   if (match) return { amount: parseFloat(match[1]), basis: 'hour' };
 
+  // $X for the first N minutes.  Treat the first period as an hourly
+  // comparison, matching the existing first-hour behaviour while preserving
+  // the raw schedule in the pricing breakdown.
+  match = lower.match(/\$([0-9.]+).*?(?:first|1st)\s+([0-9]+)\s*(?:min|mins|minute|minutes)/);
+  if (match) {
+    const minutes = parseFloat(match[2]);
+    if (minutes > 0) return { amount: parseFloat(match[1]) * (60 / minutes), basis: 'hour' };
+  }
+
   // $X per hr
   match = lower.match(/\$([0-9.]+)\s*(?:per\s*|\/\s*)(?:hr|hour)\b/);
   if (match) return { amount: parseFloat(match[1]), basis: 'hour' };

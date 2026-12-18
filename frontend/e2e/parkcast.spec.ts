@@ -71,7 +71,7 @@ test('searches a destination, opens a carpark, and shows static availability hon
   await page.getByRole('button', { name: 'Show Pasir Ris Mall on map' }).click()
   await page.getByRole('button', { name: 'Details & rates' }).click()
   await expect(page).toHaveURL(/\/carpark\/URA_A0004/)
-  await expect(page.getByRole('heading', { name: 'Pasir Ris Mall' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Pasir Ris Mall', exact: true })).toBeVisible()
   await expect(page.getByText('Availability not tracked')).toBeVisible()
 })
 

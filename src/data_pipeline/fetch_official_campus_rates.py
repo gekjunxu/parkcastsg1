@@ -1,0 +1,407 @@
+"""Refresh official Singapore campus parking-rate overrides.
+
+Several maintained campus pages publish tariffs but do not expose a reusable
+carpark inventory API.  The locations already exist in the Parking Kaki
+catalogue, so this tool only updates their rate fields and provenance; it
+never creates another map marker.  It fails closed when a page's expected
+markers or tariff rows disappear.
+
+Usage::
+
+    python fetch_official_campus_rates.py
+    python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
+
+The fixture option is for tests and an offline, reviewable refresh.  A normal
+refresh downloads the three official pages directly and uses today's date as
+the rate snapshot date.  The runtime static adapter hides these rates after
+60 days unless a later successful refresh records a new date.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+from collections.abc import Mapping
+from datetime import date
+from html.parser import HTMLParser
+import re
+from pathlib import Path
+from typing import Any
+
+
+NTU_URL = "https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information"
+SUTD_URL = "https://www.sutd.edu.sg/contact-us/directions-to-sutd/"
+LASALLE_URL = "https://www.lasalle.edu.sg/campuses/mcnally-campus/"
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
+
+NTU_RATE_SOURCE = "NTU official car park information"
+SUTD_RATE_SOURCE = "SUTD official directions and parking charges"
+LASALLE_RATE_SOURCE = "LASALLE official McNally Campus page"
+
+_PAGE_KEYS = ("ntu", "sutd", "lasalle")
+_PAGE_URLS = {"ntu": NTU_URL, "sutd": SUTD_URL, "lasalle": LASALLE_URL}
+_RATE_FIELDS = (
+    "weekdays_rate_1",
+    "weekdays_rate_2",
+    "saturday_rate",
+    "sunday_ph_rate",
+    "rate_source",
+    "rate_as_of",
+)
+
+# These are stable Parking Kaki external IDs, not display-name matches.  A
+# page change or a changed feed ID therefore fails the refresh instead of
+# applying a tariff to an unrelated nearby carpark.
+_NTU_ZONE_IDS = {
+    "zone2a": ("gp:6", "gp:8", "gp:9", "gp:10", "gp:408", "gp:51"),
+    "zone2b": ("gp:11", "gp:12", "gp:13", "sgcm:723"),
+}
+_SUTD_ID = "sgcm:1006"
+_LASALLE_ID = "sgcm:646"
+_NTU_ONE_NORTH_ID = "sgcm:1232"
+
+
+class _PageParser(HTMLParser):
+    """Collect plain text and table rows without adding a parser dependency."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.text_parts: list[str] = []
+        self.rows: list[list[str]] = []
+        self._row: list[str] | None = None
+        self._cell: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        normalized = tag.lower()
+        if normalized == "tr":
+            self._row = []
+        elif normalized in {"td", "th"} and self._row is not None:
+            self._cell = []
+        elif normalized == "br" and self._cell is not None:
+            self._cell.append(" ")
+        elif normalized == "img" and self._cell is not None:
+            alt = next((value for key, value in attrs if key.lower() == "alt"), None)
+            if alt:
+                self._cell.append(alt)
+
+    def handle_endtag(self, tag: str) -> None:
+        normalized = tag.lower()
+        if normalized in {"td", "th"} and self._row is not None and self._cell is not None:
+            value = re.sub(r"\s+", " ", "".join(self._cell)).strip()
+            self._row.append(value)
+            self._cell = None
+        elif normalized == "tr" and self._row is not None:
+            if self._row:
+                self.rows.append(self._row)
+            self._row = None
+
+    def handle_data(self, data: str) -> None:
+        if data.strip():
+            self.text_parts.append(data)
+            if self._cell is not None:
+                self._cell.append(data)
+
+
+def _parse_page(html: str) -> tuple[str, list[list[str]]]:
+    parser = _PageParser()
+    parser.feed(html)
+    plain_text = re.sub(r"\s+", " ", " ".join(parser.text_parts)).strip()
+    return plain_text, parser.rows
+
+
+def _amounts(value: str) -> list[str]:
+    return re.findall(r"\$\s*([0-9]+(?:\.[0-9]+)?)", value)
+
+
+def _rate_with_unit(value: str) -> str | None:
+    match = re.search(
+        r"\$\s*([0-9]+(?:\.[0-9]+)?)\s*(?:/\s*|per\s+)(hr|hour|entry)\b",
+        value,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+    unit = match.group(2).lower()
+    if unit == "hour":
+        unit = "hr"
+    return f"${match.group(1)}/{unit}"
+
+
+def _find_ntu_zone_row(rows: list[list[str]], token: str) -> list[str]:
+    for row in rows:
+        joined = " ".join(row)
+        if re.search(rf"\bZONE\s*{re.escape(token)}\b", joined, flags=re.IGNORECASE):
+            if len(_amounts(joined)) >= 2:
+                return row
+    raise ValueError(f"NTU page is missing a usable {token} tariff row")
+
+
+def _ntu_zone_rates(rows: list[list[str]], token: str) -> dict[str, str | None]:
+    row = _find_ntu_zone_row(rows, token)
+    joined = " ".join(row)
+    amounts = _amounts(joined)
+    day_rate, night_rate = amounts[0], amounts[1]
+    cap = re.search(r"cap(?:ped)?\s+at\s+\$\s*([0-9]+(?:\.[0-9]+)?)", joined, flags=re.IGNORECASE)
+    night_suffix = f" capped at ${cap.group(1)}" if cap else ""
+    result: dict[str, str | None] = {
+        "weekdays_rate_1": f"Mon-Sat 0700-2229: ${day_rate} per minute",
+        "weekdays_rate_2": (
+            f"Mon-Sat 0000-0659: ${night_rate} per minute{night_suffix}; "
+            f"Mon-Sat 2230-2359: ${night_rate} per minute{night_suffix}"
+        ),
+        "saturday_rate": None,
+        "sunday_ph_rate": None,
+    }
+    if re.search(r"\bfree\b", joined, flags=re.IGNORECASE):
+        result["sunday_ph_rate"] = "0000-2359: Free parking"
+    else:
+        # NTU marks these Sunday/PH cells with '^', whose footnote says
+        # residents of the zone only.  Make the lack of a public tariff
+        # explicit so the frontend does not fall back to the weekday rate.
+        result["sunday_ph_rate"] = "Not published for public (resident zone only)"
+    return result
+
+
+def _find_ntu_one_north_rate(rows: list[list[str]], time_pattern: str) -> tuple[str, str]:
+    for row in rows:
+        joined = " ".join(row)
+        if re.search(time_pattern, joined, flags=re.IGNORECASE):
+            rate = _rate_with_unit(joined)
+            if rate:
+                return rate, joined
+    raise ValueError(f"NTU page is missing the NTU@one-north {time_pattern} tariff row")
+
+
+def parse_ntu_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse NTU's published public rates and map them to stable feed IDs."""
+    plain_text, rows = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in ("carparks in ntu", "zone 2a", "zone 2b", "adm"):
+        if marker not in lowered:
+            raise ValueError(f"NTU page is missing expected marker: {marker}")
+
+    zone_rates = {
+        f"zone{token}": _ntu_zone_rates(rows, token)
+        for token in ("2a", "2b")
+    }
+    one_north_day, _ = _find_ntu_one_north_rate(rows, r"0600\s*-\s*1759")
+    one_north_evening, evening_row = _find_ntu_one_north_rate(rows, r"1800\s*-\s*2359")
+    one_north_overnight, _ = _find_ntu_one_north_rate(rows, r"0000\s*-\s*0559")
+    cap = re.search(
+        r"cap(?:ped)?\s+at\s+\$\s*([0-9]+(?:\.[0-9]+)?)",
+        evening_row,
+        flags=re.IGNORECASE,
+    )
+    evening_suffix = f" capped at ${cap.group(1)}" if cap else ""
+    one_north_rates: dict[str, Any] = {
+        "weekdays_rate_1": f"Mon-Sat 0600-1759: {one_north_day}",
+        "weekdays_rate_2": (
+            f"Mon-Sat 1800-2359: {one_north_evening}{evening_suffix}; "
+            f"Mon-Sat 0000-0559: {one_north_overnight}"
+        ),
+        "saturday_rate": None,
+        "sunday_ph_rate": (
+            f"Sun/PH 0600-2359: {one_north_day}; "
+            f"Sun/PH 0000-0559: {one_north_overnight}"
+        ),
+    }
+
+    overrides: dict[str, dict[str, Any]] = {}
+    for token, external_ids in _NTU_ZONE_IDS.items():
+        for external_id in external_ids:
+            overrides[external_id] = {
+                **zone_rates[token],
+                "rate_source": NTU_RATE_SOURCE,
+                "rate_as_of": as_of.isoformat(),
+            }
+    overrides[_NTU_ONE_NORTH_ID] = {
+        **one_north_rates,
+        "rate_source": NTU_RATE_SOURCE,
+        "rate_as_of": as_of.isoformat(),
+    }
+    return overrides
+
+
+def parse_sutd_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse SUTD's public motor-vehicle charge and lunch-free window."""
+    plain_text, _ = _parse_page(html)
+    match = re.search(
+        r"motor\s+vehicles.*?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+minute",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if not match or "parking charges" not in plain_text.lower() or "12pm to 2pm" not in plain_text.lower():
+        raise ValueError("SUTD page is missing the public parking charge or lunch-free marker")
+    schedule = f"Daily 0000-2359: ${match.group(1)} per minute; 1200-1400: Free parking"
+    return {
+        _SUTD_ID: {
+            "weekdays_rate_1": schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": schedule,
+            "sunday_ph_rate": schedule,
+            "rate_source": SUTD_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
+def _lasalle_band(text: str, start: str, end: str) -> tuple[str, str] | None:
+    pattern = (
+        rf"{re.escape(start)}\s*-\s*{re.escape(end)}\s*:\s*"
+        r"\$\s*([0-9]+(?:\.[0-9]+)?)\s+for\s+first\s+1/2\s+hr,\s*"
+        r"\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+subsequent\s+minute"
+    )
+    match = re.search(pattern, text, flags=re.IGNORECASE)
+    return (match.group(1), match.group(2)) if match else None
+
+
+def parse_lasalle_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse LASALLE's published basement-carpark time bands."""
+    plain_text, _ = _parse_page(html)
+    normalized = (
+        plain_text.replace("–", "-")
+        .replace("—", "-")
+        .replace("−", "-")
+    )
+    daytime = _lasalle_band(normalized, "7:00am", "5:00pm")
+    overnight = _lasalle_band(normalized, "11:00pm", "7:00am")
+    evening = re.search(
+        r"5:00pm\s*-\s*11:00pm\s*:\s*\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+entry",
+        normalized,
+        flags=re.IGNORECASE,
+    )
+    if (
+        "mcnally campus" not in normalized.lower()
+        or "parking rates" not in normalized.lower()
+        or daytime is None
+        or overnight is None
+        or evening is None
+    ):
+        raise ValueError("LASALLE page is missing an expected car tariff band")
+
+    def band(start: str, end: str, amounts: tuple[str, str]) -> str:
+        return f"{start}-{end}: ${amounts[0]} first 30 mins, then ${amounts[1]} per minute"
+
+    schedule = "; ".join(
+        (
+            band("0700", "1700", daytime),
+            f"1700-2300: ${evening.group(1)} per entry",
+            band("2300", "0700", overnight),
+        )
+    )
+    return {
+        _LASALLE_ID: {
+            "weekdays_rate_1": schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": schedule,
+            "sunday_ph_rate": schedule,
+            "rate_source": LASALLE_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
+def build_official_campus_rates(
+    pages: Mapping[str, str], as_of: date
+) -> dict[str, dict[str, Any]]:
+    """Parse all supported official pages into external-ID keyed overrides."""
+    missing = sorted(set(_PAGE_KEYS) - set(pages))
+    if missing:
+        raise ValueError(f"missing official campus pages: {', '.join(missing)}")
+    overrides: dict[str, dict[str, Any]] = {}
+    for parsed in (
+        parse_ntu_page(pages["ntu"], as_of),
+        parse_sutd_page(pages["sutd"], as_of),
+        parse_lasalle_page(pages["lasalle"], as_of),
+    ):
+        overlap = set(overrides).intersection(parsed)
+        if overlap:
+            raise ValueError(f"duplicate campus rate targets: {', '.join(sorted(overlap))}")
+        overrides.update(parsed)
+    return overrides
+
+
+def apply_official_campus_rates(
+    rows: list[Mapping[str, Any]],
+    overrides: Mapping[str, Mapping[str, Any]],
+    *,
+    strict: bool = True,
+) -> list[dict[str, Any]]:
+    """Apply rate fields by stable external ID while preserving all locations."""
+    updated = [dict(row) for row in rows]
+    by_external_id = {
+        str(row.get("external_id", "")).strip().lower(): row
+        for row in updated
+        if str(row.get("external_id", "")).strip()
+    }
+    missing = sorted(
+        external_id
+        for external_id in overrides
+        if external_id.strip().lower() not in by_external_id
+    )
+    if missing and strict:
+        raise ValueError(
+            "official campus targets are absent from the current catalogue: "
+            + ", ".join(missing)
+        )
+    for external_id, values in overrides.items():
+        row = by_external_id.get(external_id.strip().lower())
+        if row is not None:
+            row.update({field: values.get(field) for field in _RATE_FIELDS})
+    return updated
+
+
+def _download_pages() -> dict[str, str]:
+    import requests
+
+    pages: dict[str, str] = {}
+    for key, url in _PAGE_URLS.items():
+        response = requests.get(url, timeout=45, headers={"User-Agent": "ParkCastSG/1.0"})
+        response.raise_for_status()
+        pages[key] = response.text
+    return pages
+
+
+def _load_pages(fixture_dir: Path | None) -> dict[str, str]:
+    if fixture_dir is None:
+        return _download_pages()
+    return {
+        key: (fixture_dir / f"{key}.html").read_text(encoding="utf-8")
+        for key in _PAGE_KEYS
+    }
+
+
+def _read_rows(path: Path) -> tuple[list[dict[str, str]], list[str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        fieldnames = list(reader.fieldnames or [])
+        return list(reader), fieldnames
+
+
+def _write_rows(path: Path, rows: list[dict[str, Any]], fieldnames: list[str]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", type=Path, default=OUTPUT_CSV)
+    parser.add_argument("--output", type=Path, default=OUTPUT_CSV)
+    parser.add_argument("--fixture-dir", type=Path)
+    parser.add_argument("--as-of", type=date.fromisoformat, default=date.today())
+    args = parser.parse_args()
+
+    pages = _load_pages(args.fixture_dir)
+    overrides = build_official_campus_rates(pages, args.as_of)
+    rows, fieldnames = _read_rows(args.input)
+    updated = apply_official_campus_rates(rows, overrides)
+    _write_rows(args.output, updated, fieldnames)
+    print(f"Applied {len(overrides)} official campus rate overrides -> {args.output}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,157 @@
+from __future__ import annotations
+
+from datetime import date
+import csv
+from pathlib import Path
+import unittest
+
+from src.data_pipeline.fetch_official_campus_rates import (
+    apply_official_campus_rates,
+    build_official_campus_rates,
+    parse_lasalle_page,
+    parse_ntu_page,
+    parse_sutd_page,
+)
+
+
+NTU_PAGE = """
+<h1>Car Park Information</h1>
+<p>Carparks in NTU are grouped into five zones.</p>
+<table>
+  <tr><th>Zone</th><th>Mon-Sat day</th><th>Mon-Sat night</th><th>Sun &amp; Public Holidays</th></tr>
+  <tr><td><img alt="ZONE1"></td><td>$0.0408</td><td>$0.0204</td><td>Free</td><td>$91.68</td></tr>
+  <tr><td><img alt="ZONE2A"></td><td>$0.025</td><td>$0.013</td><td>^</td><td>$66.22</td></tr>
+  <tr><td><img alt="ZONE2B"></td><td>$0.020</td><td>$0.010 (cap at $5)</td><td>^</td><td>$40.74</td></tr>
+</table>
+<p>Zone 1: A, B, Nanyang Auditorium, SBS, RTP</p>
+<p>Zone 2a: C, G, P, Q, S, H (old Hall 7), SPMS, ABS, Valley Block</p>
+<p>Zone 2b: D, D (multi-storey), E, F, ADM</p>
+<h2>NTU@one-north</h2>
+<table>
+  <tr><td>0600 - 1759H</td><td>$2.45/hr</td></tr>
+  <tr><td>1800 - 2359H</td><td>$2.45/hr capped at $5.90</td></tr>
+  <tr><td>0000-0559H</td><td>$5.90/entry</td></tr>
+  <tr><td>Sun &amp; Public Holidays 0600 - 2359H</td><td>$2.45/hr</td></tr>
+</table>
+"""
+
+SUTD_PAGE = """
+<h1>Contact SUTD</h1>
+<p>Parking Charges</p>
+<p>Motor Vehicles | $ 0.02 per minute, excluding gst</p>
+<p>There is a 10 minutes grace period for all vehicles.</p>
+<p>Free 1-hour parking for motor vehicles only, during lunchtime, from 12pm to 2pm daily.</p>
+"""
+
+LASALLE_PAGE = """
+<h1>McNally Campus</h1>
+<p>1 McNally Street, Singapore 187940</p>
+<p>The entrance to LASALLE's basement carpark is located along McNally Street.</p>
+<p>Parking rates</p>
+<p>Cars:</p>
+<p>7:00am–5:00pm: $1.50 for first 1/2 hr, $0.05 per subsequent minute</p>
+<p>5:00pm–11:00pm: $3 per entry</p>
+<p>11:00pm–7:00am: $1.50 for first 1/2 hr, $0.05 per subsequent minute</p>
+"""
+
+
+class OfficialCampusRateTests(unittest.TestCase):
+    AS_OF = date(2026, 12, 18)
+
+    def test_bundled_catalogue_contains_only_reviewed_campus_rate_targets(self):
+        data_path = Path(__file__).parents[1] / "app" / "data" / "parking_kaki_carparks.csv"
+        with data_path.open(encoding="utf-8", newline="") as handle:
+            rows = {row["external_id"]: row for row in csv.DictReader(handle)}
+
+        expected = {
+            "gp:6",
+            "gp:8",
+            "gp:9",
+            "gp:10",
+            "gp:408",
+            "gp:51",
+            "gp:11",
+            "gp:12",
+            "gp:13",
+            "sgcm:723",
+            "sgcm:1232",
+            "sgcm:1006",
+            "sgcm:646",
+        }
+        self.assertTrue(expected <= rows.keys())
+        self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
+        self.assertTrue(all(rows[external_id]["rate_as_of"] == "2026-12-18" for external_id in expected))
+        self.assertEqual(rows["gp:18"]["weekdays_rate_1"], "")
+
+    def test_ntu_parser_maps_public_zones_and_one_north(self):
+        overrides = parse_ntu_page(NTU_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["gp:6"]["weekdays_rate_1"],
+            "Mon-Sat 0700-2229: $0.025 per minute",
+        )
+        self.assertIn("$0.013 per minute", overrides["gp:6"]["weekdays_rate_2"])
+        self.assertIn("2230-2359", overrides["gp:6"]["weekdays_rate_2"])
+        self.assertIn("capped at $5", overrides["gp:11"]["weekdays_rate_2"])
+        self.assertEqual(
+            overrides["gp:6"]["sunday_ph_rate"],
+            "Not published for public (resident zone only)",
+        )
+        self.assertEqual(
+            overrides["sgcm:1232"]["weekdays_rate_1"],
+            "Mon-Sat 0600-1759: $2.45/hr",
+        )
+        self.assertIn("$5.90/entry", overrides["sgcm:1232"]["weekdays_rate_2"])
+        self.assertIn("Sun/PH 0600-2359", overrides["sgcm:1232"]["sunday_ph_rate"])
+        self.assertNotIn("gp:18", overrides)
+
+    def test_sutd_parser_preserves_public_access_and_lunch_free_window(self):
+        overrides = parse_sutd_page(SUTD_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["sgcm:1006"]["weekdays_rate_1"],
+            "Daily 0000-2359: $0.02 per minute; 1200-1400: Free parking",
+        )
+        self.assertEqual(overrides["sgcm:1006"]["saturday_rate"], overrides["sgcm:1006"]["weekdays_rate_1"])
+        self.assertEqual(overrides["sgcm:1006"]["rate_as_of"], "2026-12-18")
+
+    def test_lasalle_parser_keeps_three_time_bands(self):
+        overrides = parse_lasalle_page(LASALLE_PAGE, self.AS_OF)
+        schedule = overrides["sgcm:646"]["weekdays_rate_1"]
+
+        self.assertIn("0700-1700: $1.50 first 30 mins, then $0.05 per minute", schedule)
+        self.assertIn("1700-2300: $3 per entry", schedule)
+        self.assertIn("2300-0700: $1.50 first 30 mins, then $0.05 per minute", schedule)
+        self.assertEqual(overrides["sgcm:646"]["sunday_ph_rate"], schedule)
+
+    def test_build_and_apply_overrides_match_stable_external_ids(self):
+        overrides = build_official_campus_rates(
+            {"ntu": NTU_PAGE, "sutd": SUTD_PAGE, "lasalle": LASALLE_PAGE},
+            self.AS_OF,
+        )
+        rows = [
+            {"external_id": "gp:6", "name": "NTU Car Park C", "lat": "1.3"},
+            {"external_id": "sgcm:1006", "name": "SUTD", "lat": "1.3"},
+            {"external_id": "other:1", "name": "Unrelated", "lat": "1.3"},
+        ]
+
+        updated = apply_official_campus_rates(
+            rows,
+            {key: overrides[key] for key in ("gp:6", "sgcm:1006")},
+        )
+
+        self.assertEqual(updated[0]["name"], "NTU Car Park C")
+        self.assertEqual(updated[0]["rate_source"], "NTU official car park information")
+        self.assertEqual(updated[1]["rate_source"], "SUTD official directions and parking charges")
+        self.assertEqual(updated[2]["name"], "Unrelated")
+
+    def test_apply_fails_closed_when_a_published_target_disappears(self):
+        with self.assertRaises(ValueError):
+            apply_official_campus_rates(
+                [{"external_id": "other:1", "name": "Unrelated"}],
+                {"gp:6": {"weekdays_rate_1": "$1"}},
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

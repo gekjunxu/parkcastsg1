@@ -86,6 +86,13 @@ test('converts arbitrary minute billing intervals to an hourly comparison', () =
   })
 })
 
+test('parses a first-30-minute tariff without losing the base period', () => {
+  assert.deepEqual(
+    parseTextRate('7am-5pm: $1.50 first 30 mins, then $0.05 per minute', 12),
+    { amount: 3, basis: 'hour' },
+  )
+})
+
 test('parses a URA-rendered time window and minimum duration', () => {
   assert.deepEqual(
     parseTextRate('07.00 AM-08.30 AM: $0.60 per 30 mins', 8),

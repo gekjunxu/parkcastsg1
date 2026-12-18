@@ -68,10 +68,10 @@ PK_CL_UBIX,cl:UBIX,UBIX,25 UBI ROAD 4 UBIX SINGAPORE 408621,1.330533955000099,10
 PK_CL_XLAB,cl:XLAB,VPC - XILIN DISTRICENTRE BUILDING A & B,XILIN DISTRICENTRE A & B,1.33022939383089,103.9647473457086,0,,,NO,WHOLE DAY,"Business Parks, Industrial and Logistics",NO,NO,,,,,,,2026-09-26T02:27:29Z
 PK_CL_XLNC,cl:XLNC,VPC - XILIN DISTRICENTRE BUILDING C,XILIN DISTRICENTRE C,1.330240054467848,103.9637140576881,0,,,NO,WHOLE DAY,"Business Parks, Industrial and Logistics",NO,NO,,,,,,,2026-09-26T02:27:29Z
 PK_CL_XLND,cl:XLND,VPC - XILIN DISTRICENTRE BUILDING D,XILIN DISTRICENTRE D,1.331552027316956,103.9639229777231,0,,,NO,WHOLE DAY,"Business Parks, Industrial and Logistics",NO,NO,,,,,,,2026-09-26T02:27:29Z
-PK_GP_10,gp:10,NTU Car Park Q,Block S3 & S4 308232,1.344187,103.682644,115,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_11,gp:11,NTU Car Park D,Admin Cluster (N2.1) 637331,1.345253,103.67965,345,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_12,gp:12,NTU Car Park E,Block N3; N3.1; N4; N4.1 637460,1.347605,103.682085,104,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_13,gp:13,NTU Car Park F,Opposite SSC Building 639815,1.346892,103.68338,152,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
+PK_GP_10,gp:10,NTU Car Park Q,Block S3 & S4 308232,1.344187,103.682644,115,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_11,gp:11,NTU Car Park D,Admin Cluster (N2.1) 637331,1.345253,103.67965,345,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.020 per minute,Mon-Sat 0000-0659: $0.010 per minute capped at $5; Mon-Sat 2230-2359: $0.010 per minute capped at $5,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_12,gp:12,NTU Car Park E,Block N3; N3.1; N4; N4.1 637460,1.347605,103.682085,104,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.020 per minute,Mon-Sat 0000-0659: $0.010 per minute capped at $5; Mon-Sat 2230-2359: $0.010 per minute capped at $5,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_13,gp:13,NTU Car Park F,Opposite SSC Building 639815,1.346892,103.68338,152,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.020 per minute,Mon-Sat 0000-0659: $0.010 per minute capped at $5; Mon-Sat 2230-2359: $0.010 per minute capped at $5,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
 PK_GP_15,gp:15,NTU Car Park Hall 1,Hall 1 639778,1.346266,103.687204,186,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_17,gp:17,NTU Car Park Hall 4,Between Hall 4 & CHC 639779,1.34388,103.685867,100,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_18,gp:18,NTU Car Park K,NTU Sport and Recreation Centre 636956,1.348721,103.687796,64,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
@@ -94,16 +94,16 @@ PK_GP_36,gp:36,NTU Car Park Pioneer Hall,NTU Pioneer Hall 637121,1.34593544,103.
 PK_GP_371,gp:371,UOB Alexandra Building,"396 Alexandra Rd, UOB Alexandra Building 119954",1.278584126672354,103.80247514062795,125,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_373,gp:373,UOB Tampines Central,1 Tampines Central 1 529539,1.35686519388169,103.94362716566977,83,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_374,gp:374,Elementum,1 N Buona Vista Link 139691,1.306389,103.792561,82,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_408,gp:408,NTU Valley Carpark,81 Nanyang Dr 637458,1.3491481736199102,103.68334594638334,45,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
+PK_GP_408,gp:408,NTU Valley Carpark,81 Nanyang Dr 637458,1.3491481736199102,103.68334594638334,45,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
 PK_GP_41,gp:41,NTU Car Park W,NTU Sports and Recreation Centre 636956,1.348838,103.689503,19,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_43,gp:43,NIE Car Park 1,1 Nanyang Walk 637616,1.3493645643296777,103.68094523239645,100,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_44,gp:44,NIE Car Park 2,The Nanyang Playhouse 636956,1.3477666471952874,103.67921117976371,100,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_45,gp:45,NIE Car Park 3,Nanyang Cres 110016,1.3475093402573588,103.67718984351274,100,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
 PK_GP_47,gp:47,NIE Car Park 5,NIE 110016,1.3504552431776058,103.67771971424018,100,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_51,gp:51,NTU Car Park ABS,91 Nanyang Avenue 639956,1.3422704,103.6833941,30,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_6,gp:6,NTU Car Park C,O/S Term Contractor Office 6398798,1.345687,103.681528,51,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_8,gp:8,NTU Car Park G,SSC Building 639798,1.345287,103.683062,10,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
-PK_GP_9,gp:9,NTU Car Park P / S / Hall 7 / SPMS,WKWSCI Building / Hall 7 / SPMS Nanyang Link 637718,1.341352,103.679199,180,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-10-15T00:00:00Z
+PK_GP_51,gp:51,NTU Car Park ABS,91 Nanyang Avenue 639956,1.3422704,103.6833941,30,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_6,gp:6,NTU Car Park C,O/S Term Contractor Office 6398798,1.345687,103.681528,51,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_8,gp:8,NTU Car Park G,SSC Building 639798,1.345287,103.683062,10,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
+PK_GP_9,gp:9,NTU Car Park P / S / Hall 7 / SPMS,WKWSCI Building / Hall 7 / SPMS Nanyang Link 637718,1.341352,103.679199,180,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.025 per minute,Mon-Sat 0000-0659: $0.013 per minute; Mon-Sat 2230-2359: $0.013 per minute,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-10-15T00:00:00Z
 PK_GP_CHIJ0UV_B58P2JER_BRJY5DJPOY,gp:ChIJ0UV_b58P2jER_brJY5DJPoY,Carpark (Nanyang Circle) (Zone 3 Open),"21 Nanyang Cir, Carpark (Nanyang Circle) (Zone 3 Open), Singapore 639778",1.345732,103.686308,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T20:38:46Z
 PK_GP_CHIJ2XJOMQAB2JERR95I51EB1SW,gp:ChIJ2XjOMQAb2jERR95I51eb1Sw,"Car Park C-1, 500 Dover Rd","500 Dover Rd, Car Park C-1, Singapore 139651",1.308679,103.782089,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T20:38:46Z
 PK_GP_CHIJ32_RXOKW2JERT0Y7NKGBCO4,gp:ChIJ32-rXOkW2jERT0y7nkgbCO4,"Car Park 23, 200 Ang Mo Kio Ave 9","200 Ang Mo Kio Ave 9, Car Park 23, Singapore 569770",1.377487,103.849504,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T20:38:46Z
@@ -194,7 +194,7 @@ PK_SGCM_1,sgcm:1,National Library Building,Victoria Street,1.297574,103.854034,0
 PK_SGCM_1002,sgcm:1002,Scotts Square,Scotts Road,1.305934,103.832787,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_1003,sgcm:1003,Thong Chai Building,Chin Swee Road,1.287602,103.840172,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_1004,sgcm:1004,LTC Building (Lion Industrial Building),Arumugam Road,1.324427,103.891296,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_1006,sgcm:1006,Singapore University of Technology and Design (SUTD),Somapah Road,1.341193,103.96376,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_1006,sgcm:1006,Singapore University of Technology and Design (SUTD),Somapah Road,1.341193,103.96376,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily 0000-2359: $0.02 per minute; 1200-1400: Free parking,,Daily 0000-2359: $0.02 per minute; 1200-1400: Free parking,Daily 0000-2359: $0.02 per minute; 1200-1400: Free parking,SUTD official directions and parking charges,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_1007,sgcm:1007,The Frontier Community Club,Jurong West Central 3,1.340426,103.704483,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_1009,sgcm:1009,Woodlands Spectrum,Woodlands Sector 1,1.453858,103.806992,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_101,sgcm:101,Guthrie House,Fifth Avenue,1.32903,103.795998,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
@@ -330,7 +330,7 @@ PK_SGCM_1227,sgcm:1227,Ubi 55,Ubi 55,1.32502,103.895432,0,,,NO,WHOLE DAY,CAR PAR
 PK_SGCM_1229,sgcm:1229,Onze @ Tanjong Pagar,Kee Seng Street,1.274898,103.842125,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_123,sgcm:123,InterContinental Singapore Hotel,Middle Road,1.298279,103.854912,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_1230,sgcm:1230,18 Cross,Cross Street,1.283636,103.846916,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_1232,sgcm:1232,NTU @ One-north,Slim Barracks Rise,1.303594,103.789787,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_1232,sgcm:1232,NTU @ One-north,Slim Barracks Rise,1.303594,103.789787,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0600-1759: $2.45/hr,Mon-Sat 1800-2359: $2.45/hr capped at $5.90; Mon-Sat 0000-0559: $5.90/entry,,Sun/PH 0600-2359: $2.45/hr; Sun/PH 0000-0559: $5.90/entry,NTU official car park information,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_1234,sgcm:1234,Bosch Building,Bishan Street 21,1.347667,103.841148,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_1235,sgcm:1235,Mandai Wildlife WEST Carpark,Mandai Lake Road,1.407287,103.779861,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_126,sgcm:126,Chijmes (Valet Parking),Victoria Street,1.295024,103.851807,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
@@ -590,7 +590,7 @@ PK_SGCM_640,sgcm:640,Raffles Town Club,Plymouth Avenue,1.321997,103.824928,0,,,N
 PK_SGCM_642,sgcm:642,Republic Polytechnic,Woodlands Ave 9,1.443046,103.785423,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_643,sgcm:643,MICA Building,Hill Street,1.290695,103.848282,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_645,sgcm:645,National Dental Centre,Second Hospital Avenue,1.279321,103.838058,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_646,sgcm:646,Lasalle College of the Arts,McNally Street,1.303102,103.851601,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_646,sgcm:646,Lasalle College of the Arts,McNally Street,1.303102,103.851601,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,"0700-1700: $1.50 first 30 mins, then $0.05 per minute; 1700-2300: $3 per entry; 2300-0700: $1.50 first 30 mins, then $0.05 per minute",,"0700-1700: $1.50 first 30 mins, then $0.05 per minute; 1700-2300: $3 per entry; 2300-0700: $1.50 first 30 mins, then $0.05 per minute","0700-1700: $1.50 first 30 mins, then $0.05 per minute; 1700-2300: $3 per entry; 2300-0700: $1.50 first 30 mins, then $0.05 per minute",LASALLE official McNally Campus page,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_647,sgcm:647,HortPark,Hyderabad Road,1.28054,103.801582,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_648,sgcm:648,Marina Barrage,Marina Gardens Drive,1.280452,103.871048,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_650,sgcm:650,"West Coast Park (Carpark 1, 2 and 3)",West Coast Park,1.316308,103.755989,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
@@ -637,7 +637,7 @@ PK_SGCM_715,sgcm:715,Marina Bay Open Carpark,Marina Boulevard,1.279747,103.85693
 PK_SGCM_716,sgcm:716,Park Regis Singapore,Merchant Road,1.28815,103.844559,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_717,sgcm:717,Chevron House,Raffles Place,1.28412,103.851776,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_721,sgcm:721,Bestway Building,Prince Edward Road,1.274035,103.847748,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_723,sgcm:723,NTU Car Park (ADM),Nanyang Avenue,1.345524,103.685318,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_723,sgcm:723,NTU Car Park (ADM),Nanyang Avenue,1.345524,103.685318,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.020 per minute,Mon-Sat 0000-0659: $0.010 per minute capped at $5; Mon-Sat 2230-2359: $0.010 per minute capped at $5,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_728,sgcm:728,The Clementi Mall,Commonwealth Avenue West,1.315059,103.764954,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_73,sgcm:73,Joo Chiat Complex,Joo Chiat Road,1.315875,103.898399,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_734,sgcm:734,Craig Place,Craig Road,1.278041,103.8423,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
