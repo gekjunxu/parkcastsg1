@@ -17,7 +17,10 @@ type PeakConfig = Record<string, PeakWindow[]>;
 export type ParsedRateBasis = 'hour' | 'entry' | 'free' | 'unknown';
 
 function isStaticAgencySource(carpark: Carpark): boolean {
-  return carpark.source === 'jtc' || carpark.source === 'nparks' || carpark.source === 'osm';
+  return carpark.source === 'jtc'
+    || carpark.source === 'nparks'
+    || carpark.source === 'osm'
+    || carpark.source === 'ura_lot';
 }
 
 function hasCustomRateSource(carpark: Carpark): boolean {

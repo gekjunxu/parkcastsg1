@@ -1,0 +1,45 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[103.8000, 1.3000], [103.8001, 1.3000], [103.8001, 1.3001], [103.8000, 1.3000]]]
+      },
+      "properties": {"TYPE": "Car Lots", "PP_CODE": "A0004", "PARKING_PL": "Aliwal Street"}
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[103.8100, 1.3100], [103.8101, 1.3100], [103.8101, 1.3101], [103.8100, 1.3100]]]
+      },
+      "properties": {"TYPE": "Car Lots", "PP_CODE": "U9999", "PARKING_PL": "Example New Road"}
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[103.8102, 1.3102], [103.8103, 1.3102], [103.8103, 1.3103], [103.8102, 1.3102]]]
+      },
+      "properties": {"TYPE": "Car Lots", "PP_CODE": "U9999", "PARKING_PL": "Example New Road"}
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[103.8100, 1.3100], [103.8101, 1.3100], [103.8101, 1.3101], [103.8100, 1.3100]]]
+      },
+      "properties": {"TYPE": "Motorcycle Lots", "PP_CODE": "M0001", "PARKING_PL": "Example New Road"}
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[[103.0, 2.0], [103.0001, 2.0], [103.0001, 2.0001], [103.0, 2.0]]]
+      },
+      "properties": {"TYPE": "Car Lots", "PP_CODE": "OUTSIDE", "PARKING_PL": "Outside Singapore"}
+    }
+  ]
+}

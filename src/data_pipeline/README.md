@@ -14,6 +14,12 @@ database pipeline.
   touch any rate file.
 - `fetch_ura_carparks.py`: downloads URA parking-place capacity and writes new
   car-capable URA records not already present in the LTA lookup.
+- `fetch_ura_parking_lots.py`: downloads the maintained quarterly URA parking-lot
+  GeoJSON, aggregates car-lot polygons by `PP_CODE`, and writes only sites that
+  are not already represented by the daily URA catalogue or another bundled
+  Singapore source. The current snapshot intentionally produces an empty
+  extension file because its uncovered-looking codes are spatial/name
+  duplicates of existing locations.
 - `fetch_nus_carparks.py`: downloads the structured NUS campus-map carpark
   endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
   published weekday/Saturday per-minute rate windows.
@@ -108,10 +114,19 @@ The records also do not replace the coordinate-bearing agency catalogues, so
 this source is documented as a future rate/cross-check input rather than
 scraped or bundled without an approved export.
 
-Refresh both catalogues from the repository root:
+The [URA Parking Lot (GEOJSON) dataset](https://data.gov.sg/datasets/d_d959102fa76d58f2de276bfbb7e8f68e/view)
+is maintained quarterly and provides lot polygons, `PP_CODE`, and parking-place
+names. It is useful as a coverage audit and future fallback, but it is not
+treated as a second marker for an existing site. On the 2026-12-18 snapshot,
+all car-lot codes absent from the daily URA details export matched an existing
+catalogue location, so `ura_lot_carparks.csv` is intentionally header-only.
+
+Refresh the catalogues from the repository root:
 
 ```sh
 python src/data_pipeline/fetch_hdb_carpark_information.py
+python src/data_pipeline/fetch_ura_carparks.py
+python src/data_pipeline/fetch_ura_parking_lots.py
 python src/data_pipeline/fetch_jtc_carparks.py
 python src/data_pipeline/fetch_nparks_carparks.py
 python src/data_pipeline/fetch_nus_carparks.py
@@ -126,7 +141,7 @@ python src/data_pipeline/fetch_openstreetmap_carparks.py
 
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
-existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, SIM, Parking Kaki,
+existing HDB, LTA, URA, URA lot, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, SIM, Parking Kaki,
 and OpenStreetMap locations. Run the NUS refresh before the Parking Kaki and
 OpenStreetMap refreshes when all are being regenerated, so official rows
 replace overlapping aggregator/map rows. Static rate-bearing sources also

@@ -292,6 +292,8 @@ export function CarparkDetailPage() {
                     ? 'Live API from LTA DataMall'
                     : carpark.source === 'ura'
                       ? 'URA parking capacity catalogue'
+                      : carpark.source === 'ura_lot'
+                        ? 'URA quarterly parking-lot catalogue'
                       : carpark.source === 'nus'
                         ? 'NUS official campus map catalogue'
                       : carpark.source === 'smu'

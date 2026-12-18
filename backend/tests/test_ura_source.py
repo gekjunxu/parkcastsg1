@@ -257,7 +257,7 @@ class UraCatalogTests(unittest.TestCase):
     def test_default_service_registers_maintained_sources_in_priority_order(self):
         self.assertEqual(
             [source.source_name for source in build_default_service().sources],
-            ["hdb", "lta", "ura", "nus", "smu", "ite", "suss", "sim", "jtc", "nparks", "parkingkaki", "osm", "supplemental"],
+            ["hdb", "lta", "ura", "ura_lot", "nus", "smu", "ite", "suss", "sim", "jtc", "nparks", "parkingkaki", "osm", "supplemental"],
         )
 
     def test_catalog_has_car_capacity_and_excludes_lta_codes(self):

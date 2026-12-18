@@ -29,12 +29,14 @@ class StaticDatasetTests(unittest.TestCase):
             "nus_carparks.csv",
             "parking_kaki_carparks.csv",
             "openstreetmap_carparks.csv",
+            "ura_lot_carparks.csv",
         ):
             path = DATA_DIR / filename
             self.assertTrue(path.exists(), filename)
             with path.open(encoding="utf-8", newline="") as handle:
                 rows = list(csv.DictReader(handle))
-            self.assertGreater(len(rows), 0, filename)
+            if filename != "ura_lot_carparks.csv":
+                self.assertGreater(len(rows), 0, filename)
             self.assertEqual(len({row["carpark_id"] for row in rows}), len(rows), filename)
             self.assertTrue(
                 all(

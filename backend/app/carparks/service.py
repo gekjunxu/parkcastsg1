@@ -27,22 +27,24 @@ from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
 from app.data.sim_carpark_lookup import SIM_CARPARK_LOOKUP
 from app.data.supplemental_carpark_lookup import SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP
 from app.data.ura_carpark_lookup import URA_CARPARK_LOOKUP
+from app.data.ura_lot_carpark_lookup import URA_LOT_CARPARK_LOOKUP
 
 
 _SOURCE_PRIORITY = {
     "hdb": 0,
     "lta": 1,
     "ura": 2,
-    "nus": 3,
-    "smu": 4,
-    "ite": 5,
-    "suss": 6,
-    "sim": 7,
-    "jtc": 8,
-    "nparks": 9,
-    "parkingkaki": 10,
-    "osm": 11,
-    "supplemental": 12,
+    "ura_lot": 3,
+    "nus": 4,
+    "smu": 5,
+    "ite": 6,
+    "suss": 7,
+    "sim": 8,
+    "jtc": 9,
+    "nparks": 10,
+    "parkingkaki": 11,
+    "osm": 12,
+    "supplemental": 13,
 }
 
 
@@ -119,6 +121,7 @@ def build_default_service() -> CarparkService:
             HdbSource(CARPARK_LOOKUP),
             LtaSource(LTA_CARPARK_LOOKUP, lookup_rate, os.getenv("LTA_API_KEY") or ""),
             UraSource(URA_CARPARK_LOOKUP, os.getenv("URA_API_KEY") or ""),
+            StaticCarparkSource("ura_lot", "URA_LOT_", URA_LOT_CARPARK_LOOKUP),
             StaticCarparkSource("nus", "NUS_", NUS_CARPARK_LOOKUP),
             StaticCarparkSource("smu", "SMU_", SMU_CARPARK_LOOKUP),
             StaticCarparkSource("ite", "ITE_", ITE_CARPARK_LOOKUP),

@@ -4,6 +4,7 @@ export type CarparkSource =
     | 'hdb'
     | 'lta'
     | 'ura'
+    | 'ura_lot'
     | 'nus'
     | 'smu'
     | 'ite'
