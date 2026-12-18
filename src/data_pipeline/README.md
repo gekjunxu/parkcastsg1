@@ -339,10 +339,12 @@ not an operator's current public-access policy. Named locations may have a
 blank access tag; unnamed locations are imported only when OSM explicitly says
 `yes`, `public`, `permissive`, `destination`, or `customers`. The UI
 deliberately shows unknown availability and rate data; users should confirm
-signage and access conditions on arrival. Exact OSM names and a short list of
-reviewed display-name aliases can receive a current LTA rate-table match at
-runtime (for example, Singapore Expo and Singapore Flyer Car Park), with the
-same source URL/date freshness guard; unmatched names remain rate-unknown.
+signage and access conditions on arrival. Exact Parking Kaki and OSM names plus
+a short list of reviewed display-name aliases can receive a current LTA
+rate-table match at runtime (for example, City Square Mall, Singapore Expo,
+and Singapore Flyer Car Park), with the same source URL/date freshness guard;
+unmatched names remain rate-unknown. This runtime enrichment does not copy LTA
+text into the aggregator snapshots.
 The Overpass servers are shared public services, so a refresh can require a
 retry or a locally supplied JSON response.
 

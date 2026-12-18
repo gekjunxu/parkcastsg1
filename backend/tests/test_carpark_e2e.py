@@ -77,6 +77,7 @@ class CarparkEndToEndTests(unittest.TestCase):
             mandai_response = client.get("/api/v1/carparks/PK_SGCM_1235")
             sports_hub_response = client.get("/api/v1/carparks/PK_SGCM_673")
             sports_hub_c_response = client.get("/api/v1/carparks/PK_GP_CHIJ8YLWRKKY2JERJJRKJZWH7NQ")
+            lta_enriched_response = client.get("/api/v1/carparks/PK_SGCM_688")
             osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
             expo_response = client.get("/api/v1/carparks/OSM_WAY_171494334")
             flyer_response = client.get("/api/v1/carparks/OSM_WAY_172474137")
@@ -92,6 +93,7 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(mandai_response.status_code, 200)
         self.assertEqual(sports_hub_response.status_code, 200)
         self.assertEqual(sports_hub_c_response.status_code, 200)
+        self.assertEqual(lta_enriched_response.status_code, 200)
         self.assertEqual(osm_response.status_code, 200)
         self.assertEqual(expo_response.status_code, 200)
         self.assertEqual(flyer_response.status_code, 200)
@@ -122,6 +124,12 @@ class CarparkEndToEndTests(unittest.TestCase):
             sports_hub_c_response.json()["rate_source"],
             "The Kallang official getting-here guide",
         )
+        self.assertEqual(lta_enriched_response.json()["name"], "City Square Mall")
+        self.assertEqual(
+            lta_enriched_response.json()["rate_source"],
+            "LTA OneMotoring parking rates",
+        )
+        self.assertIn("$2.18", lta_enriched_response.json()["weekdays_rate_1"])
         self.assertEqual(osm_response.json()["source"], "osm")
         self.assertEqual(expo_response.json()["source"], "osm")
         self.assertEqual(
