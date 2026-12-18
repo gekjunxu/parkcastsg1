@@ -18,9 +18,10 @@ database pipeline.
   endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
   published weekday/Saturday per-minute rate windows.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
-  for NTU, SUTD, LASALLE, NIE, NAFA, NYP, and Republic Polytechnic, then
-  overlays rates onto matching Parking Kaki IDs without creating duplicate
-  locations. It fails closed when a page or stable target changes.
+  for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa, and
+  Changi Airport, then overlays rates onto matching Parking Kaki IDs without
+  creating duplicate locations. It fails closed when a page or stable target
+  changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
@@ -126,9 +127,9 @@ this release intentionally imports its inventory as static records: the live
 feed covers only a subset of the catalogue and does not make every private
 location availability-capable.
 
-The official campus rate overlay is deliberately rate-only: the current
+The official rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,
-NYP, and Republic Polytechnic locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
+NYP, Republic Polytechnic, Sentosa, and Changi Airport locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
 publishes a public motor-vehicle rate and a daily lunch-time free period.
@@ -141,7 +142,14 @@ publishes a daily tariff for the existing NAFA row. NYP's [visit page](https://w
 publishes a visitor rate, Sunday/public-holiday free window, and no-overnight
 rule for the existing Nanyang Polytechnic row. Republic Polytechnic's [getting-to-RP page](https://www.rp.edu.sg/student/campus/getting-to-rp/)
 publishes the public $1.20/hour rate and day/night sessions for its existing
-row. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
+row. Sentosa's [getting-to-Sentosa page](https://www.sentosa.com.sg/en/getting-to-sentosa/)
+publishes the shared visitor tariff for Beach Station, Imbiah, Tanjong, Palawan,
+and Sentosa Cove Village; four of those sites have stable existing catalogue
+rows, while Beach Station remains unadded. The separate island-admission fee is
+not included in the carpark rate. Changi Airport's [official parking page](https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html)
+publishes the T1/Jewel general and short-term rate bands for the existing
+catalogue row; no airport entry fee is mixed into the parking rate. The current
+[SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.
 

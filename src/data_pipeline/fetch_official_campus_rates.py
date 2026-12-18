@@ -1,6 +1,6 @@
-"""Refresh official Singapore campus parking-rate overrides.
+"""Refresh official Singapore parking-rate overrides.
 
-Several maintained campus pages publish tariffs but do not expose a reusable
+Several maintained official pages publish tariffs but do not expose a reusable
 carpark inventory API.  The locations already exist in the Parking Kaki
 catalogue, so this tool only updates their rate fields and provenance; it
 never creates another map marker.  It fails closed when a page's expected
@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the seven official pages directly and uses today's date as
+refresh downloads the nine official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -35,6 +35,8 @@ NIE_URL = "https://www.ntu.edu.sg/nie/about-us/campus-facilities/car-parks"
 NAFA_URL = "https://www.nafa.edu.sg/campus-facilities"
 NYP_URL = "https://www.nyp.edu.sg/visit"
 RP_URL = "https://www.rp.edu.sg/student/campus/getting-to-rp/"
+SENTOSA_URL = "https://www.sentosa.com.sg/en/getting-to-sentosa/"
+CHANGI_AIRPORT_URL = "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -46,8 +48,20 @@ NIE_RATE_SOURCE = "NIE official car parks page"
 NAFA_RATE_SOURCE = "NAFA official campus facilities page"
 NYP_RATE_SOURCE = "NYP official visit page"
 RP_RATE_SOURCE = "Republic Polytechnic official getting-to-RP page"
+SENTOSA_RATE_SOURCE = "Sentosa official getting-to-Sentosa page"
+CHANGI_AIRPORT_RATE_SOURCE = "Changi Airport official parking page"
 
-_PAGE_KEYS = ("ntu", "sutd", "lasalle", "nie", "nafa", "nyp", "rp")
+_PAGE_KEYS = (
+    "ntu",
+    "sutd",
+    "lasalle",
+    "nie",
+    "nafa",
+    "nyp",
+    "rp",
+    "sentosa",
+    "changi_airport",
+)
 _PAGE_URLS = {
     "ntu": NTU_URL,
     "sutd": SUTD_URL,
@@ -56,6 +70,8 @@ _PAGE_URLS = {
     "nafa": NAFA_URL,
     "nyp": NYP_URL,
     "rp": RP_URL,
+    "sentosa": SENTOSA_URL,
+    "changi_airport": CHANGI_AIRPORT_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -81,6 +97,8 @@ _NIE_ZONE2_IDS = ("gp:44", "gp:45", "gp:47")
 _NAFA_ID = "mot:nanyang-academy-of-fine-arts-nafa"
 _NYP_ID = "gp:279"
 _RP_ID = "sgcm:642"
+_SENTOSA_IDS = ("sgcm:556", "sgcm:558", "sgcm:560", "sgcm:682")
+_CHANGI_AIRPORT_ID = "yt:ZB5FKfbm-RQ"
 
 
 class _PageParser(HTMLParser):
@@ -538,6 +556,108 @@ def parse_rp_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
     }
 
 
+def parse_sentosa_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse Sentosa's shared visitor-carpark tariff for existing catalogue rows."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in (
+        "parking lots can be found",
+        "car park charges",
+        "based on per-15 minute charging",
+        "fees will be capped at",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"Sentosa page is missing expected marker: {marker}")
+
+    daytime = re.search(
+        r"7\s*am\s*[-–—]\s*5\s*pm.*?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+hour",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    overnight = re.search(
+        r"5\.01\s*pm\s*[-–—]\s*6\.59\s*am.*?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+entry",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    cap = re.search(
+        r"capped\s+at\s+\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+day",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if daytime is None or overnight is None or cap is None:
+        raise ValueError("Sentosa page is missing one of the shared carpark tariff bands")
+
+    daytime_schedule = f"Daily 0700-1700: ${daytime.group(1)} per hour"
+    overnight_schedule = (
+        f"Daily 1700-0659: ${overnight.group(1)} per entry; "
+        f"Daily cap ${cap.group(1)}"
+    )
+    full_schedule = f"{daytime_schedule}\n{overnight_schedule}"
+    return {
+        external_id: {
+            "weekdays_rate_1": daytime_schedule,
+            "weekdays_rate_2": overnight_schedule,
+            "saturday_rate": full_schedule,
+            "sunday_ph_rate": full_schedule,
+            "rate_source": SENTOSA_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+        for external_id in _SENTOSA_IDS
+    }
+
+
+def parse_changi_airport_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse Changi T1/Jewel's published general and short-term car rates."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in (
+        "normal parking rates",
+        "terminal 1 / jewel car park",
+        "short-term parking",
+        "general parking (b3 to b5)",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"Changi Airport page is missing expected marker: {marker}")
+
+    general = re.search(
+        r"general\s+parking\s*\(\s*b3\s+to\s+b5\s*\)\s*:\s*"
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*(?:/|per\s+)\s*15\s*mins?",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    short_first = re.search(
+        r"short-term\s+parking\s*\(\s*b2m\s+and\s+b2\s*\).*?"
+        r"first\s+90\s+mins?\s+s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*"
+        r"(?:/|per\s+)\s*15\s*mins?",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    short_subsequent = re.search(
+        r"subsequent\s+30\s+mins?.*?s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*"
+        r"(?:/|per\s+)\s*30\s*mins?",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if general is None or short_first is None or short_subsequent is None:
+        raise ValueError("Changi Airport page is missing the T1/Jewel car-rate bands")
+
+    rate = (
+        f"General parking (B3-B5): ${general.group(1)} per 15 mins; "
+        f"Short-term parking (B2M, B2): first 90 mins ${short_first.group(1)} "
+        f"per 15 mins, then ${short_subsequent.group(1)} per 30 mins"
+    )
+    return {
+        _CHANGI_AIRPORT_ID: {
+            "weekdays_rate_1": rate,
+            "weekdays_rate_2": None,
+            "saturday_rate": rate,
+            "sunday_ph_rate": rate,
+            "rate_source": CHANGI_AIRPORT_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -554,6 +674,8 @@ def build_official_campus_rates(
         parse_nafa_page(pages["nafa"], as_of),
         parse_nyp_page(pages["nyp"], as_of),
         parse_rp_page(pages["rp"], as_of),
+        parse_sentosa_page(pages["sentosa"], as_of),
+        parse_changi_airport_page(pages["changi_airport"], as_of),
     ):
         overlap = set(overrides).intersection(parsed)
         if overlap:

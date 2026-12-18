@@ -532,9 +532,15 @@ PK_SGCM_53,sgcm:53,Peace Centre,Sophia Road,1.301155,103.849579,0,,,NO,WHOLE DAY
 PK_SGCM_534,sgcm:534,G-MAX Reverse Bungy / GX-5 Xtreme Swing,River Valley Road,1.290343,103.84697,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_54,sgcm:54,Pearl's Centre,Eu Tong Sen Street,1.281272,103.840431,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_541,sgcm:541,Link Hotel Singapore,Tiong Bahru Road,1.284651,103.83445,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_556,sgcm:556,Sentosa - Imbiah,Imbiah Road,1.253362,103.817513,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_558,sgcm:558,Sentosa - Palawan Beach,Lighthouse Beach Walk,1.249841,103.818993,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_560,sgcm:560,Sentosa - Tanjong Beach,Tanjong Beach Walk,1.243269,103.827209,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_556,sgcm:556,Sentosa - Imbiah,Imbiah Road,1.253362,103.817513,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily 0700-1700: $2.20 per hour,Daily 1700-0659: $4.00 per entry; Daily cap $10.00,"Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00","Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00",Sentosa official getting-to-Sentosa page,2026-12-18,2026-09-29T07:02:52Z
+PK_SGCM_558,sgcm:558,Sentosa - Palawan Beach,Lighthouse Beach Walk,1.249841,103.818993,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily 0700-1700: $2.20 per hour,Daily 1700-0659: $4.00 per entry; Daily cap $10.00,"Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00","Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00",Sentosa official getting-to-Sentosa page,2026-12-18,2026-09-29T07:02:52Z
+PK_SGCM_560,sgcm:560,Sentosa - Tanjong Beach,Tanjong Beach Walk,1.243269,103.827209,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily 0700-1700: $2.20 per hour,Daily 1700-0659: $4.00 per entry; Daily cap $10.00,"Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00","Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00",Sentosa official getting-to-Sentosa page,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_563,sgcm:563,Memories at Old Ford Factory (MOFF),Upper Bukit Timah Road,1.352367,103.767754,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_564,sgcm:564,National Archives of Singapore (NAS),Canning Rise,1.293044,103.848396,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_565,sgcm:565,The Battle Box,Canning Rise,1.295467,103.847275,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
@@ -614,7 +620,9 @@ PK_SGCM_673,sgcm:673,Singapore Sports Hub,Stadium Walk,1.301275,103.875046,0,,,N
 PK_SGCM_675,sgcm:675,Whitley Road URA Car Park,Whitley Road,1.327832,103.840446,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_678,sgcm:678,Tampines 1,Tampines Central 1,1.354169,103.945358,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_68,sgcm:68,Mount Elizabeth Hospital,Mount Elizabeth,1.305404,103.83548,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
-PK_SGCM_682,sgcm:682,Sentosa Cove Village,Clove Avenue,1.248199,103.84034,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
+PK_SGCM_682,sgcm:682,Sentosa Cove Village,Clove Avenue,1.248199,103.84034,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily 0700-1700: $2.20 per hour,Daily 1700-0659: $4.00 per entry; Daily cap $10.00,"Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00","Daily 0700-1700: $2.20 per hour
+Daily 1700-0659: $4.00 per entry; Daily cap $10.00",Sentosa official getting-to-Sentosa page,2026-12-18,2026-09-29T07:02:52Z
 PK_SGCM_687,sgcm:687,The Midtown,Upper Serangoon Road,1.370801,103.894661,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_688,sgcm:688,City Square Mall,Kitchener Road,1.311996,103.856445,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
 PK_SGCM_690,sgcm:690,Senoko Fishery Port,Attap Valley Road,1.463031,103.792999,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z
@@ -819,5 +827,5 @@ PK_YT_V_GBS5VOEVU,yt:v_gbs5vOeVU,The Barracks Hotel Sentosa,2 GUNNER LANE SINGAP
 PK_YT_WZ_DOBDNZBI,yt:wz-doBdNZbI,Centropod,80 CHANGI ROAD SINGAPORE 419715,1.316334,103.900525,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T15:26:18Z
 PK_YT_XPXBWWF4G7S,yt:xpxbwwF4G7s,Sengkang General Hospital,110 SENGKANG EAST WAY SINGAPORE 544886,1.394393,103.893164,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,"Weekdays: $0.02/min ($1.20/hr), capped $18/day, 10 min grace",,"$0.02/min ($1.20/hr), capped $18/day, 10 min grace","$0.02/min ($1.20/hr), capped $18/day, 10 min grace",official_site,2026-11-16,2026-11-15T15:26:18Z
 PK_YT_YHBVK_CQYPG,yt:yhBvk_CQyPg,Ci Yuan Community Club,51 HOUGANG AVENUE 9 SINGAPORE 538776,1.375323,103.882932,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T15:26:18Z
-PK_YT_ZB5FKFBM_RQ,yt:ZB5FKfbm-RQ,Changi Airport T1,80 AIRPORT BOULEVARD SINGAPORE 819642,1.361709,103.990349,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,"Weekdays: General parking (B3-B5): $0.65 per 15 mins. Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins",,"General parking (B3-B5): $0.65 per 15 mins. Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins","General parking (B3-B5): $0.65 per 15 mins. Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins",official_site,2026-11-16,2026-11-15T15:26:18Z
+PK_YT_ZB5FKFBM_RQ,yt:ZB5FKfbm-RQ,Changi Airport T1,80 AIRPORT BOULEVARD SINGAPORE 819642,1.361709,103.990349,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,"General parking (B3-B5): $0.65 per 15 mins; Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins",,"General parking (B3-B5): $0.65 per 15 mins; Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins","General parking (B3-B5): $0.65 per 15 mins; Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, then $5 per 30 mins",Changi Airport official parking page,2026-12-18,2026-11-15T15:26:18Z
 PK_YT_ZT0RLMU3TR0,yt:ZT0rLMu3TR0,China Square Food Centre,51 TELOK AYER STREET SINGAPORE 048441,1.282866,103.849289,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-11-15T15:26:18Z

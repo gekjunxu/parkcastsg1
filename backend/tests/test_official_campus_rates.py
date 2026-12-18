@@ -8,12 +8,14 @@ import unittest
 from src.data_pipeline.fetch_official_campus_rates import (
     apply_official_campus_rates,
     build_official_campus_rates,
+    parse_changi_airport_page,
     parse_lasalle_page,
     parse_nafa_page,
     parse_nie_page,
     parse_nyp_page,
     parse_ntu_page,
     parse_rp_page,
+    parse_sentosa_page,
     parse_sutd_page,
 )
 
@@ -99,6 +101,29 @@ RP_PAGE = """
 <p>Day Session: 7:00am – 10:30pm | Night Session: 10:30pm – 7:00am</p>
 """
 
+SENTOSA_PAGE = """
+<h1>How to get to Sentosa</h1>
+<p>Parking lots can be found at Beach Station, Imbiah, Tanjong Beach,
+Palawan Beach, and Sentosa Cove Village Car Parks.</p>
+<h2>Car Park Charges</h2>
+<p>7am - 5pm: $2.20 per hour based on per-15 minute charging or part thereof.</p>
+<p>5.01pm - 6.59am: $4.00 per entry.</p>
+<p>Fees will be capped at $10.00 per day.</p>
+"""
+
+CHANGI_AIRPORT_PAGE = """
+<h1>Changi Airport Parking</h1>
+<h2>Normal Parking Rates</h2>
+<table>
+  <tr><th>Car Park</th><th>Charges</th></tr>
+  <tr><td>Terminal 1 / Jewel Car Park</td><td>
+    Short-term Parking (B2M and B2): First 90 mins S$0.65/15 mins block;
+    Subsequent 30 mins or part thereof S$5/30 mins.
+    General Parking (B3 to B5): S$0.65/15 mins block
+  </td></tr>
+</table>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -129,6 +154,11 @@ class OfficialCampusRateTests(unittest.TestCase):
             "mot:nanyang-academy-of-fine-arts-nafa",
             "gp:279",
             "sgcm:642",
+            "sgcm:556",
+            "sgcm:558",
+            "sgcm:560",
+            "sgcm:682",
+            "yt:ZB5FKfbm-RQ",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -220,6 +250,32 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(overrides["sgcm:642"]["sunday_ph_rate"], schedule)
         self.assertEqual(overrides["sgcm:642"]["rate_source"], "Republic Polytechnic official getting-to-RP page")
 
+    def test_sentosa_parser_maps_shared_public_carpark_tariff(self):
+        overrides = parse_sentosa_page(SENTOSA_PAGE, self.AS_OF)
+        schedule = overrides["sgcm:556"]["weekdays_rate_1"]
+
+        self.assertEqual(schedule, "Daily 0700-1700: $2.20 per hour")
+        self.assertEqual(
+            overrides["sgcm:556"]["weekdays_rate_2"],
+            "Daily 1700-0659: $4.00 per entry; Daily cap $10.00",
+        )
+        self.assertEqual(overrides["sgcm:682"]["sunday_ph_rate"], schedule + "\nDaily 1700-0659: $4.00 per entry; Daily cap $10.00")
+        self.assertEqual(overrides["sgcm:560"]["rate_source"], "Sentosa official getting-to-Sentosa page")
+
+    def test_changi_parser_preserves_general_and_short_term_t1_rates(self):
+        overrides = parse_changi_airport_page(CHANGI_AIRPORT_PAGE, self.AS_OF)
+        rate = overrides["yt:ZB5FKfbm-RQ"]["weekdays_rate_1"]
+
+        self.assertEqual(
+            rate,
+            "General parking (B3-B5): $0.65 per 15 mins; "
+            "Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, "
+            "then $5 per 30 mins",
+        )
+        self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["saturday_rate"], rate)
+        self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["sunday_ph_rate"], rate)
+        self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["rate_source"], "Changi Airport official parking page")
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -230,6 +286,8 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "nafa": NAFA_PAGE,
                 "nyp": NYP_PAGE,
                 "rp": RP_PAGE,
+                "sentosa": SENTOSA_PAGE,
+                "changi_airport": CHANGI_AIRPORT_PAGE,
             },
             self.AS_OF,
         )
