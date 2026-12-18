@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the twelve official pages directly and uses today's date as
+refresh downloads the thirteen official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -40,6 +40,7 @@ CHANGI_AIRPORT_URL = "https://www.changiairport.com/en/at-changi/facilities-and-
 TP_URL = "https://www.tp.edu.sg/about-tp/getting-to-tp.html"
 SP_URL = "https://www.sp.edu.sg/student-life/annual-events/graduation/graduation-day"
 LEISURE_PARK_URL = "https://leisurepark.com.sg/about-us/"
+MARINA_BAY_SANDS_URL = "https://www.marinabaysands.com/company-information/parking-at-marina-bay-sands.html"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -56,6 +57,7 @@ CHANGI_AIRPORT_RATE_SOURCE = "Changi Airport official parking page"
 TP_RATE_SOURCE = "Temasek Polytechnic official getting-to-TP page"
 SP_RATE_SOURCE = "Singapore Polytechnic official graduation page"
 LEISURE_PARK_RATE_SOURCE = "Leisure Park Kallang official about-us page"
+MARINA_BAY_SANDS_RATE_SOURCE = "Marina Bay Sands official parking page"
 
 _PAGE_KEYS = (
     "ntu",
@@ -70,6 +72,7 @@ _PAGE_KEYS = (
     "tp",
     "sp",
     "leisure_park",
+    "marina_bay_sands",
 )
 _PAGE_URLS = {
     "ntu": NTU_URL,
@@ -84,6 +87,7 @@ _PAGE_URLS = {
     "tp": TP_URL,
     "sp": SP_URL,
     "leisure_park": LEISURE_PARK_URL,
+    "marina_bay_sands": MARINA_BAY_SANDS_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -125,6 +129,7 @@ _SP_IDS = (
     "gp:ChIJW-HQQwAb2jERZ7ZMQvdI2sE",
 )
 _LEISURE_PARK_ID = "sgcm:528"
+_MARINA_BAY_SANDS_ID = "sgcm:704"
 
 
 class _PageParser(HTMLParser):
@@ -810,6 +815,43 @@ def parse_leisure_park_page(html: str, as_of: date) -> dict[str, dict[str, Any]]
     }
 
 
+def parse_marina_bay_sands_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse Marina Bay Sands' current self-parking tariff."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    if "parking at marina bay sands" not in lowered or "self-parking rates" not in lowered:
+        raise ValueError("Marina Bay Sands page is missing the self-parking tariff markers")
+
+    hourly = re.search(
+        r"hourly\s+rate\s+s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+for\s+first\s+hour\s+and\s+"
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+for\s+every\s+subsequent\s+half\s+an\s+hour",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    maximum = re.search(
+        r"max\s+charge\s+s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+24\s+hours",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if hourly is None or maximum is None:
+        raise ValueError("Marina Bay Sands page is missing the self-parking hourly or maximum charge")
+
+    schedule = (
+        f"Daily 0000-2359: ${hourly.group(1)} for first hour; "
+        f"${hourly.group(2)} per 30 minutes; max charge ${maximum.group(1)} per 24 hours"
+    )
+    return {
+        _MARINA_BAY_SANDS_ID: {
+            "weekdays_rate_1": schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": schedule,
+            "sunday_ph_rate": schedule,
+            "rate_source": MARINA_BAY_SANDS_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -831,6 +873,7 @@ def build_official_campus_rates(
         ("tp", parse_tp_page(pages["tp"], as_of)),
         ("sp", parse_sp_page(pages["sp"], as_of)),
         ("leisure_park", parse_leisure_park_page(pages["leisure_park"], as_of)),
+        ("marina_bay_sands", parse_marina_bay_sands_page(pages["marina_bay_sands"], as_of)),
     )
     for page_key, parsed in parsed_pages:
         for values in parsed.values():

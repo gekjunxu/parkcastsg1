@@ -29,8 +29,8 @@ database pipeline.
   published weekday/Saturday per-minute rate windows.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
   for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa,
-  Changi Airport, Temasek Polytechnic, Singapore Polytechnic, and Leisure Park
-  Kallang, then overlays rates onto matching Parking Kaki IDs without creating
+  Changi Airport, Temasek Polytechnic, Singapore Polytechnic, Leisure Park
+  Kallang, and Marina Bay Sands, then overlays rates onto matching Parking Kaki IDs without creating
   duplicate locations. It fails closed when a page or stable target changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
@@ -275,6 +275,10 @@ the importer maps those terms onto the existing `sgcm:528` row. SUSS's maintaine
 publishes the Clementi visitor tariff, operating hours, public-holiday closure,
 and no-overnight rule. Its [campus-locations page](https://www.suss.edu.sg/about-suss/campus-locations)
 supplies the address and official map anchor used by `fetch_suss_carparks.py`.
+Marina Bay Sands' maintained [parking page](https://www.marinabaysands.com/company-information/parking-at-marina-bay-sands.html)
+publishes the current self-parking hourly and 24-hour maximum charges; the
+importer maps those terms onto the existing `sgcm:704` row and leaves valet and
+member-only rates out of the public self-parking schedule.
 
 ITE's maintained [College Central](https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/),
 [College East](https://www.ite.edu.sg/about-ite/colleges/college-east/locate-us/),

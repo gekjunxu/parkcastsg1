@@ -10,6 +10,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     build_official_campus_rates,
     parse_changi_airport_page,
     parse_leisure_park_page,
+    parse_marina_bay_sands_page,
     parse_lasalle_page,
     parse_nafa_page,
     parse_nie_page,
@@ -163,6 +164,16 @@ LEISURE_PARK_PAGE = """
 <p>Grace Period: 10 minutes</p>
 """
 
+MARINA_BAY_SANDS_PAGE = """
+<h1>Parking at Marina Bay Sands</h1>
+<h2>Parking Rates at Marina Bay Sands</h2>
+<h3>Self-Parking Rates</h3>
+<table>
+  <tr><td>Hourly rate</td><td>S$14.00 for first hour and S$1.50 for every subsequent half an hour</td></tr>
+  <tr><td>Max charge</td><td>S$32.00 per 24 hours</td></tr>
+</table>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -201,6 +212,7 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:436",
             "sgcm:922",
             "sgcm:528",
+            "sgcm:704",
             "gp:ChIJifceZ2o92jERFludLtKdChc",
             "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
             "gp:ChIJ9zuSNAAb2jERxYbERD1shyQ",
@@ -218,6 +230,10 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(
             rows["sgcm:528"]["rate_source_url"],
             "https://leisurepark.com.sg/about-us/",
+        )
+        self.assertEqual(
+            rows["sgcm:704"]["rate_source_url"],
+            "https://www.marinabaysands.com/company-information/parking-at-marina-bay-sands.html",
         )
 
     def test_ntu_parser_maps_public_zones_and_one_north(self):
@@ -400,6 +416,20 @@ class OfficialCampusRateTests(unittest.TestCase):
             "Sat/Sun/Eve of PH/PH: $0.90 per 30 minutes",
         )
 
+    def test_marina_bay_sands_parser_maps_self_parking_rates(self):
+        overrides = parse_marina_bay_sands_page(MARINA_BAY_SANDS_PAGE, self.AS_OF)
+        schedule = overrides["sgcm:704"]["weekdays_rate_1"]
+
+        self.assertEqual(
+            schedule,
+            "Daily 0000-2359: $14.00 for first hour; $1.50 per 30 minutes; max charge $32.00 per 24 hours",
+        )
+        self.assertEqual(overrides["sgcm:704"]["saturday_rate"], schedule)
+        self.assertEqual(
+            overrides["sgcm:704"]["rate_source"],
+            "Marina Bay Sands official parking page",
+        )
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -415,6 +445,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "tp": TP_PAGE,
                 "sp": SP_PAGE,
                 "leisure_park": LEISURE_PARK_PAGE,
+                "marina_bay_sands": MARINA_BAY_SANDS_PAGE,
             },
             self.AS_OF,
         )
