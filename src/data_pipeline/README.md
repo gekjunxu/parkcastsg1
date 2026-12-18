@@ -33,9 +33,11 @@ database pipeline.
   Kallang, Marina Bay Sands, and Mandai Wildlife Reserve, then overlays rates onto matching Parking Kaki IDs without creating
   duplicate locations. It fails closed when a page or stable target changes.
 - `fetch_official_venue_rates.py`: parses the maintained Gardens by the Bay
-  parking page and overlays its shared Bayfront Plaza/The Meadow tariff onto
-  the existing Parking Kaki and OpenStreetMap records. It never creates a
-  venue from a name alone and fails closed when a stable target disappears.
+  parking page and The Kallang's current official getting-here guide, then
+  overlays their rates onto existing Parking Kaki and OpenStreetMap records.
+  The PDF guide is resolved from The Kallang's official page and parsed with
+  `pypdf`; it never creates a venue from a name alone and fails closed when a
+  stable target disappears.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
@@ -302,6 +304,13 @@ the existing Bayfront Plaza Parking Kaki record and The Meadow OSM record;
 other Gardens carparks remain unadded when no stable coordinate-bearing match
 is available.
 
+[The Kallang's maintained getting-here guide](https://www.thekallang.com.sg/en/plan-your-visit/get-to-the-kallang.html)
+publishes the shared Sports Hub tariff: $0.65 per half hour, 10-minute grace,
+and per-minute charging, daily from Monday to Sunday and public holidays. The
+refresh resolves the current linked PDF and maps that tariff only onto the
+existing Singapore Sports Hub and Sports Hub Carpark C records. Event-day
+conditions can differ, so the guide URL is shown to users for verification.
+
 ITE's maintained [College Central](https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/),
 [College East](https://www.ite.edu.sg/about-ite/colleges/college-east/locate-us/),
 and [College West](https://www.ite.edu.sg/about-ite/colleges/college-west/locate-us/)
@@ -316,8 +325,8 @@ separate from the Parking Kaki overlay; the tariff is refreshed independently
 and expires after 60 days at runtime.
 
 Run `fetch_official_campus_rates.py` after a Parking Kaki refresh, then run
-`fetch_official_venue_rates.py` after refreshing OSM. The parsers
-uses the official pages as the maintained source and records both the direct
+`fetch_official_venue_rates.py` after refreshing Parking Kaki or OSM. The parsers
+use the official pages as the maintained source and record both the direct
 source URL and refresh date;
 the runtime adapter hides these rates after 60 days. For an offline review,
 pass `--fixture-dir src/data_pipeline/fixtures/official_campus_rates` and an

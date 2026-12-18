@@ -159,6 +159,15 @@ class StaticDatasetTests(unittest.TestCase):
         )
         self.assertTrue(meadow["rate_source_url"])
 
+        with (DATA_DIR / "parking_kaki_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            parking_kaki_by_external_id = {
+                row["external_id"]: row for row in csv.DictReader(handle)
+            }
+        sports_hub = parking_kaki_by_external_id["sgcm:673"]
+        self.assertEqual(sports_hub["rate_source"], "The Kallang official getting-here guide")
+        self.assertIn("$0.65 per 30 minutes", sports_hub["weekdays_rate_1"])
+        self.assertTrue(sports_hub["rate_source_url"].endswith(".pdf"))
+
     def test_jtc_rows_transform_coordinates_and_remove_existing_locations(self):
         records = [
             {

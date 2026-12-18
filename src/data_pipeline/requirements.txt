@@ -2,3 +2,4 @@ requests==2.33.0
 pandas==2.2.0
 python-dotenv==1.2.2
 pyproj==3.7.2
+pypdf==7.4.1

@@ -75,6 +75,8 @@ class CarparkEndToEndTests(unittest.TestCase):
             nus_response = client.get(f"/api/v1/carparks/NUS_{nus_id}")
             parking_kaki_response = client.get(f"/api/v1/carparks/PK_{parking_kaki_id}")
             mandai_response = client.get("/api/v1/carparks/PK_SGCM_1235")
+            sports_hub_response = client.get("/api/v1/carparks/PK_SGCM_673")
+            sports_hub_c_response = client.get("/api/v1/carparks/PK_GP_CHIJ8YLWRKKY2JERJJRKJZWH7NQ")
             osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
             expo_response = client.get("/api/v1/carparks/OSM_WAY_171494334")
             flyer_response = client.get("/api/v1/carparks/OSM_WAY_172474137")
@@ -88,6 +90,8 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(nus_response.status_code, 200)
         self.assertEqual(parking_kaki_response.status_code, 200)
         self.assertEqual(mandai_response.status_code, 200)
+        self.assertEqual(sports_hub_response.status_code, 200)
+        self.assertEqual(sports_hub_c_response.status_code, 200)
         self.assertEqual(osm_response.status_code, 200)
         self.assertEqual(expo_response.status_code, 200)
         self.assertEqual(flyer_response.status_code, 200)
@@ -109,6 +113,15 @@ class CarparkEndToEndTests(unittest.TestCase):
             "Mandai Wildlife Reserve official getting-around page",
         )
         self.assertIn("$3 first hour", mandai_response.json()["weekdays_rate_1"])
+        self.assertEqual(
+            sports_hub_response.json()["rate_source"],
+            "The Kallang official getting-here guide",
+        )
+        self.assertIn("$0.65 per 30 minutes", sports_hub_response.json()["weekdays_rate_1"])
+        self.assertEqual(
+            sports_hub_c_response.json()["rate_source"],
+            "The Kallang official getting-here guide",
+        )
         self.assertEqual(osm_response.json()["source"], "osm")
         self.assertEqual(expo_response.json()["source"], "osm")
         self.assertEqual(

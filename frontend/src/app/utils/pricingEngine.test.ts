@@ -181,6 +181,8 @@ test('parses official SMU rates as custom operator pricing', () => {
 
 test('parses official NUS per-minute rates as custom campus pricing', () => {
   const cp = makeLtaCarpark('8.30am-7.30pm: $0.0214 per minute')
+  // Keep the numeric assertion independent of the wall clock used by CI.
+  cp.weekdaysRate2 = '0000-2359: $0.0214 per minute'
   cp.id = 'NUS_13'
   cp.source = 'nus' as unknown as Carpark['source']
 
