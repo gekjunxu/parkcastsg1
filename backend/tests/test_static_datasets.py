@@ -5,7 +5,10 @@ from pathlib import Path
 import unittest
 
 from src.data_pipeline.fetch_jtc_carparks import build_jtc_rows
-from src.data_pipeline.fetch_nparks_carparks import build_nparks_rows
+from src.data_pipeline.fetch_nparks_carparks import (
+    build_nparks_lot_rows,
+    build_nparks_rows,
+)
 from src.data_pipeline.fetch_openstreetmap_carparks import build_openstreetmap_rows
 from src.data_pipeline.fetch_parking_kaki_carparks import build_parking_kaki_rows
 from src.data_pipeline.fetch_smu_carparks import parse_smu_page
@@ -73,6 +76,8 @@ class StaticDatasetTests(unittest.TestCase):
         with (DATA_DIR / "openstreetmap_carparks.csv").open(encoding="utf-8", newline="") as handle:
             osm_rows = list(csv.DictReader(handle))
         self.assertTrue(all(row["external_id"].count("/") == 1 for row in osm_rows))
+        self.assertGreaterEqual(len(osm_rows), 300)
+        self.assertTrue(any(row["name"].startswith("Mapped carpark") for row in osm_rows))
         self.assertNotIn("weekdays_rate_1", osm_rows[0])
 
     def test_jtc_rows_transform_coordinates_and_remove_existing_locations(self):
@@ -136,6 +141,50 @@ class StaticDatasetTests(unittest.TestCase):
         first = next(row for row in rows if row["total_lots"] == 2)
         self.assertEqual(first["name"], "NParks Example Park Carpark")
         self.assertTrue(first["carpark_id"].startswith("NPARKS_"))
+
+    def test_nparks_carpark_lot_polygons_add_only_sites_missing_from_facilities(self):
+        def square(lng, lat):
+            return [
+                [
+                    [lng, lat],
+                    [lng + 0.00005, lat],
+                    [lng + 0.00005, lat + 0.00005],
+                    [lng, lat + 0.00005],
+                    [lng, lat],
+                ]
+            ]
+
+        features = [
+            {
+                "properties": {"GLOBALID": "covered-a"},
+                "geometry": {"type": "Polygon", "coordinates": square(103.8, 1.3)},
+            },
+            {
+                "properties": {"GLOBALID": "covered-b"},
+                "geometry": {"type": "Polygon", "coordinates": square(103.8001, 1.3001)},
+            },
+            {
+                "properties": {"GLOBALID": "new-lot"},
+                "geometry": {"type": "Polygon", "coordinates": square(103.81, 1.31)},
+            },
+        ]
+        parks = [
+            {
+                "properties": {"NAME": "NEW PARK"},
+                "geometry": {"type": "Point", "coordinates": [103.81, 1.31]},
+            }
+        ]
+
+        rows = build_nparks_lot_rows(
+            features,
+            parks,
+            covered_site_points=[(1.3000, 103.8000)],
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["carpark_id"], "NPARKS_LOT_NEW_LOT")
+        self.assertEqual(rows[0]["total_lots"], 1)
+        self.assertEqual(rows[0]["name"], "NParks New Park Carpark")
 
 
 if __name__ == "__main__":

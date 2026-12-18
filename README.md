@@ -132,7 +132,9 @@ the service directly to the internet without HTTPS and an access-control layer.
 
 The bundled catalogues live in `backend/app/data/`:
 
-- `HDBCarparkInformation.csv`: HDB properties and parking rules.
+- `HDBCarparkInformation.csv`: HDB properties and parking rules from the
+  maintained monthly HDB export. Refresh it, together with
+  `hdb_clean_coords.csv`, using `python src/data_pipeline/fetch_hdb_carpark_information.py`.
 - `CarparkRates.csv`: commercial and public carpark rate descriptions.
 - `lta_carparks.csv`: LTA carpark locations.
 - `ura_carparks.csv`: URA car-capable parking places not already in the LTA
@@ -144,8 +146,8 @@ The bundled catalogues live in `backend/app/data/`:
   open-data catalogue; includes parking-window metadata, not live availability
   or monetary rates.
 - `nparks_carparks.csv`: NParks carpark sites aggregated from the maintained
-  Park Facilities feed; lot counts are indicative and availability/rates are
-  not published by that dataset.
+  Park Facilities and Car Park Lots feeds; lot counts are indicative and
+  availability/rates are not published by those datasets.
 - `smu_carparks.csv`: the three public SMU carparks and the dated tariff table
   from SMU's official visitor page. Runtime expiry hides the tariff after its
   published validity date or after 60 days without a refresh.
@@ -153,11 +155,11 @@ The bundled catalogues live in `backend/app/data/`:
   operator locations from the public Parking Kaki/SG Park Where inventory,
   excluding HDB/LTA/EV-only rows and coordinates already covered by the other
   catalogues. Its rate fields are optional and expire after 60 days.
-- `openstreetmap_carparks.csv`: named, off-street Singapore parking features
-  from OpenStreetMap, filtered through the Singapore administrative boundary
-  and deduplicated against the maintained catalogues. It is location-only:
-  capacity, live availability, public access, and rates remain unknown unless
-  another source publishes them.
+- `openstreetmap_carparks.csv`: named plus explicitly accessible unnamed,
+  off-street Singapore parking features from OpenStreetMap, filtered through
+  the Singapore administrative boundary and deduplicated against the
+  maintained catalogues. It is location-only: capacity, live availability,
+  public access, and rates remain unknown unless another source publishes them.
 - `supplemental_carparks.csv`: rate-only carparks not covered by live sources.
 
 Rate completeness and freshness are more important than prediction accuracy for

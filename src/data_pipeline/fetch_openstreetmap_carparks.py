@@ -2,10 +2,11 @@
 
 OpenStreetMap is a maintained, structured community map rather than a parking
 operator feed.  This adapter therefore imports locations only: it never
-invents capacity, availability, or rates.  Named facilities are retained so
-that malls, campuses, parks, and other mapped carparks can fill gaps in the
-agency and operator catalogues.  Each Overpass tile is constrained to the
-Singapore administrative area, not just a rectangular bounding box.
+invents capacity, availability, or rates.  Named facilities and unnamed
+features with explicit access are retained so that malls, campuses,
+parks, and other mapped carparks can fill gaps in the agency and operator
+catalogues.  Each Overpass tile is constrained to the Singapore
+administrative area, not just a rectangular bounding box.
 
 Usage:
     python fetch_openstreetmap_carparks.py
@@ -55,6 +56,7 @@ _LAT_MIN, _LAT_MAX = 1.15, 1.50
 _LNG_MIN, _LNG_MAX = 103.55, 104.10
 _METRES_PER_DEGREE = 111_320.0
 _ALLOWED_ACCESS = frozenset({"", "yes", "public", "permissive", "destination", "customers"})
+_EXPLICIT_ACCESS = frozenset({"yes", "public", "permissive", "destination", "customers"})
 _EXCLUDED_PARKING = frozenset({"street_side", "lane", "on_kerb", "shoulder", "half_on_kerb"})
 _EXCLUDED_NAME = re.compile(
     r"drop\s*[- ]?off|pick\s*[- ]?up|loading|motorcycle|taxi\s+stand|bus\s+parking|coach\s+parking|"
@@ -116,6 +118,16 @@ def _address(tags: Mapping[str, Any], name: str) -> str:
     return address or name
 
 
+def _fallback_name(tags: Mapping[str, Any], source_type: str, source_number: str) -> str:
+    reference = _as_text(tags.get("ref"))
+    if reference:
+        return f"Carpark {reference}"
+    address = _address(tags, "")
+    if address:
+        return f"Mapped carpark — {address}"
+    return f"Mapped carpark ({source_type}/{source_number})"
+
+
 def build_openstreetmap_rows(
     records: Iterable[Mapping[str, Any]],
     existing_points: Iterable[tuple[float, float]] = (),
@@ -141,11 +153,15 @@ def build_openstreetmap_rows(
             continue
 
         name = _as_text(tags.get("name")) or _as_text(tags.get("name:en"))
-        if not name or _EXCLUDED_NAME.search(name):
-            continue
         access = _as_text(tags.get("access")).lower()
         parking = _as_text(tags.get("parking")).lower()
         if access not in _ALLOWED_ACCESS or parking in _EXCLUDED_PARKING:
+            continue
+        if not name:
+            if access not in _EXPLICIT_ACCESS:
+                continue
+            name = _fallback_name(tags, source_type, source_number)
+        if _EXCLUDED_NAME.search(name):
             continue
         location = _point_for_record(record)
         if location is None:
@@ -198,7 +214,14 @@ def _download_tile(bbox: tuple[float, float, float, float]) -> list[dict[str, An
     for endpoint in OVERPASS_ENDPOINTS:
         for attempt in range(OVERPASS_ATTEMPTS):
             try:
-                response = requests.get(endpoint, params={"data": query}, headers=headers, timeout=90)
+                # POST avoids the URL-length and 406 limits some public
+                # Overpass mirrors apply to the equivalent GET request.
+                response = requests.post(
+                    endpoint,
+                    data={"data": query},
+                    headers=headers,
+                    timeout=90,
+                )
                 response.raise_for_status()
                 payload = response.json()
                 elements = payload.get("elements") if isinstance(payload, Mapping) else None

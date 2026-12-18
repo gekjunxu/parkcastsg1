@@ -8,6 +8,10 @@ database pipeline.
 
 - `fetch_lta_carparks.py`: downloads LTA carpark metadata and writes the static
   LTA lookup CSV.
+- `fetch_hdb_carpark_information.py`: downloads the maintained monthly HDB
+  information catalogue, validates Singapore-only coordinates, and regenerates
+  both the source snapshot and its WGS84 coordinate companion. It does not
+  touch any rate file.
 - `fetch_ura_carparks.py`: downloads URA parking-place capacity and writes new
   car-capable URA records not already present in the LTA lookup.
 - `fetch_nus_carparks.py`: downloads the structured NUS campus-map carpark
@@ -18,10 +22,12 @@ database pipeline.
   converts SVY21 coordinates, and removes locations already covered by the
   bundled catalogues.
 - `fetch_nparks_carparks.py`: downloads the maintained [NParks Park Facilities
-  feed](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view)
-  and [Parks feed](https://data.gov.sg/datasets/d_0542d48f0991541706b58059381a6eca/view),
-  clusters lot-level carpark points into site-level records, and removes
-  locations already covered by the bundled catalogues.
+  feed](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view),
+  [Parks feed](https://data.gov.sg/datasets/d_0542d48f0991541706b58059381a6eca/view),
+  and [Car Park Lots feed](https://data.gov.sg/datasets/d_d5594e4c43e838380155f05f53f58567/view).
+  It keeps named facility sites canonical, clusters the lot polygons into
+  fallback sites only when they are missing from every bundled catalogue, and
+  removes locations already covered elsewhere.
 - `fetch_smu_carparks.py`: parses the three public carparks and the dated
   tariff tables from SMU's [official visitor page](https://www.smu.edu.sg/campus-life/visiting-smu).
   It selects the tariff block active on refresh, so a future announced tariff
@@ -33,8 +39,8 @@ database pipeline.
   non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
   NParks, SMU, or the existing geocoded catalogue. It retains recent operator
   rate text but removes rates with no date or rates older than 60 days.
-- `fetch_openstreetmap_carparks.py`: queries named off-street
-  `amenity=parking` features from the maintained
+- `fetch_openstreetmap_carparks.py`: queries named off-street and explicitly
+  accessible `amenity=parking` features from the maintained
   [OpenStreetMap](https://www.openstreetmap.org/) map through bounded
   Singapore-area Overpass queries. It excludes private/permit/resident,
   street-side, drop-off, and vehicle-only facilities, removes locations
@@ -82,6 +88,7 @@ is useful for source review but is not shipped as thousands of raw map markers.
 Refresh both catalogues from the repository root:
 
 ```sh
+python src/data_pipeline/fetch_hdb_carpark_information.py
 python src/data_pipeline/fetch_jtc_carparks.py
 python src/data_pipeline/fetch_nparks_carparks.py
 python src/data_pipeline/fetch_nus_carparks.py
@@ -100,6 +107,12 @@ carry `rate_source`, `rate_as_of`, and optional `rate_valid_until` metadata;
 the runtime static adapter hides expired or older-than-60-day rates while
 retaining the location.
 
+The HDB information export is maintained separately from `CarparkRates.csv`.
+Refreshing it may add, remove, or correct HDB locations and parking-window
+fields, but it cannot silently replace a reviewed commercial rate. The
+maintenance tests live under `src/data_pipeline/tests/` because the coordinate
+converter is a pipeline-only dependency.
+
 Parking Kaki is a maintained public aggregator rather than a Singapore
 government dataset. Its location coverage is useful for private, mall,
 campus, and operator sites, but its rates remain advisory and should be
@@ -110,12 +123,13 @@ location availability-capable.
 
 OpenStreetMap is a community-maintained map released under the Open Data
 Commons Open Database License. Its parking tags describe mapped facilities,
-not an operator's current public-access policy. The adapter keeps
-`access=customers` locations because mall and campus parking may be available
-to visitors, but the UI deliberately shows unknown availability and rate data;
-users should confirm signage and access conditions on arrival. The Overpass
-servers are shared public services, so a refresh can require a retry or a
-locally supplied JSON response.
+not an operator's current public-access policy. Named locations may have a
+blank access tag; unnamed locations are imported only when OSM explicitly says
+`yes`, `public`, `permissive`, `destination`, or `customers`. The UI
+deliberately shows unknown availability and rate data; users should confirm
+signage and access conditions on arrival. The Overpass servers are shared
+public services, so a refresh can require a retry or a locally supplied JSON
+response.
 
 ## Verified rate corrections
 

@@ -199,6 +199,36 @@ class OpenStreetMapDatasetTests(unittest.TestCase):
         self.assertEqual(rows[0]["carpark_id"], "OSM_NODE_42")
         self.assertEqual(rows[0]["car_park_type"], "MULTI-STOREY CAR PARK")
 
+    def test_keeps_unnamed_features_only_when_access_is_explicitly_public(self):
+        rows = build_openstreetmap_rows(
+            [
+                {
+                    "type": "node",
+                    "id": 99,
+                    "lat": 1.32,
+                    "lon": 103.82,
+                    "tags": {
+                        "amenity": "parking",
+                        "access": "yes",
+                        "parking": "surface",
+                        "addr:street": "Example Road",
+                    },
+                },
+                {
+                    "type": "node",
+                    "id": 100,
+                    "lat": 1.321,
+                    "lon": 103.821,
+                    "tags": {"amenity": "parking", "parking": "surface"},
+                },
+            ]
+        )
+
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["name"], "Mapped carpark — Example Road")
+        self.assertEqual(rows[0]["address"], "Example Road")
+        self.assertEqual(rows[0]["car_park_type"], "SURFACE CAR PARK")
+
 
 if __name__ == "__main__":
     unittest.main()
