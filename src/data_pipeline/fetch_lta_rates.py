@@ -265,6 +265,29 @@ def merge_rate_rows(
     return sorted(merged.values(), key=lambda row: (_canonical_name(row["carpark"]), row["carpark"]))
 
 
+def drop_expired_rate_rows(
+    rows: Iterable[Mapping[str, str]],
+    as_of: date,
+) -> list[dict[str, str]]:
+    """Remove rows whose published closure/promotion date has passed."""
+    active: list[dict[str, str]] = []
+    for raw in rows:
+        row = dict(raw)
+        valid_until_text = str(row.get("rate_valid_until", "") or "").strip()[:10]
+        if valid_until_text:
+            try:
+                valid_until = date.fromisoformat(valid_until_text)
+            except ValueError:
+                # Keep malformed metadata visible to the provenance audit; do
+                # not silently turn an unparseable expiry into a live rate.
+                active.append(row)
+                continue
+            if valid_until < as_of:
+                continue
+        active.append(row)
+    return active
+
+
 def load_overrides(path: Path = OVERRIDES_PATH) -> list[dict[str, str]]:
     if not path.exists():
         return []
@@ -318,7 +341,10 @@ def main() -> None:
             print(f"Fetching {category}: {url}")
             page_rows.extend(parse_rate_table(_download(url), category, url, args.as_of))
 
-    rows = merge_rate_rows(page_rows, load_overrides(args.overrides))
+    rows = drop_expired_rate_rows(
+        merge_rate_rows(page_rows, load_overrides(args.overrides)),
+        args.as_of,
+    )
     write_rates(rows, args.output)
     print(f"Saved {len(rows)} dated LTA rate rows -> {args.output}")
 

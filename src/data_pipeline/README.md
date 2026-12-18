@@ -84,6 +84,8 @@ database pipeline.
 - `fetch_hdb.py` and `fetch_weather.py`: small API inspection helpers.
 - `spatial_mapping.py`: maps carparks to their nearest weather forecast area.
 - `audit_rate_coverage.py`: reports matched and unmatched LTA rate coverage.
+- `audit_rate_provenance.py`: checks every rate-bearing static catalogue for a
+  direct source URL, refresh date, and current 60-day/valid-until window.
 
 Install the maintenance-only dependencies with:
 
@@ -345,4 +347,9 @@ Run the coverage audit after changing rate or LTA data:
 
 ```sh
 python src/data_pipeline/audit_rate_coverage.py
+python src/data_pipeline/audit_rate_provenance.py --as-of 2026-12-18
 ```
+
+The provenance audit is intended to run before a commit. It exits non-zero if
+any published rate is missing its source metadata, older than the runtime's
+60-day window, or past an explicit `rate_valid_until` date.

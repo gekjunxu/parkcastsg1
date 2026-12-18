@@ -6,6 +6,7 @@ import tempfile
 import unittest
 
 from src.data_pipeline.fetch_lta_rates import (
+    drop_expired_rate_rows,
     merge_rate_rows,
     parse_page_options,
     parse_rate_table,
@@ -72,6 +73,16 @@ class LtaRatesDatasetTests(unittest.TestCase):
             date(2026, 12, 18),
         )
         self.assertEqual(rows[0]["rate_valid_until"], "2026-09-01")
+
+    def test_refresh_drops_a_rate_after_its_published_closure_date(self):
+        rows = parse_rate_table(
+            CLOSING_TABLE,
+            "Singapore Attractions",
+            "https://example.test/attractions",
+            date(2026, 12, 18),
+        )
+
+        self.assertEqual(drop_expired_rate_rows(rows, date(2026, 12, 18)), [])
 
     def test_conflicting_duplicate_rate_rows_fail_closed(self):
         first = {"carpark": "Same Mall", "category": "East", "weekdays_rate_1": "$1/hr", "rate_source": "one", "rate_source_url": "one", "rate_as_of": "2026-12-18"}
