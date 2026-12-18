@@ -134,7 +134,7 @@ def build_default_service() -> CarparkService:
             StaticCarparkSource("nparks", "NPARKS_", NPARKS_CARPARK_LOOKUP),
             CapitalandSource(CAPITALAND_CARPARK_LOOKUP),
             StaticCarparkSource("parkingkaki", "PK_", PARKING_KAKI_CARPARK_LOOKUP),
-            StaticCarparkSource("osm", "OSM_", OPENSTREETMAP_CARPARK_LOOKUP),
+            StaticCarparkSource("osm", "OSM_", OPENSTREETMAP_CARPARK_LOOKUP, lookup_rate),
             SupplementalSource(SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP, lookup_rate),
         ]
     )

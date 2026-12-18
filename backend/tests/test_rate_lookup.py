@@ -56,6 +56,14 @@ class RateLookupTests(unittest.TestCase):
         self.assertIn("$1.80 for 1st hr", rates["saturday_rate"])
         self.assertIn("$3.50 per entry", rates["saturday_rate"])
 
+    def test_singapore_flyer_carpark_alias_uses_current_lta_rates(self):
+        rates = lookup_rate("Singapore Flyer Car Park")
+
+        self.assertIsNotNone(rates)
+        assert rates is not None
+        self.assertIn("$2.50 per hour", rates["weekdays_rate_1"])
+        self.assertTrue(rates["rate_source_url"].endswith("parking_rates.8.html"))
+
     def test_ikea_alexandra_uses_current_published_parking_rate(self):
         rates = lookup_rate("IKEA (Alexandra)")
 

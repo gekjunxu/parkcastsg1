@@ -1,8 +1,9 @@
 """Fail a refresh when a published static rate cannot be verified or is stale.
 
 This audit covers the rate-bearing CSV catalogues, including the separate LTA
-rate table used to enrich supplemental locations.  A location may still exist
-without a rate; only rows that publish at least one rate field are checked.
+rate table used to enrich supplemental locations and official venue sidecars.
+A location may still exist without a rate; only rows that publish at least one
+rate field are checked.
 
 Usage::
 
@@ -35,6 +36,7 @@ RATE_CATALOGUES = (
     "jtc_carparks.csv",
     "nus_carparks.csv",
     "parking_kaki_carparks.csv",
+    "official_venue_rates.csv",
     "sim_carparks.csv",
     "smu_carparks.csv",
     "suss_carparks.csv",

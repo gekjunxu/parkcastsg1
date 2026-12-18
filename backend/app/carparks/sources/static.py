@@ -1,12 +1,20 @@
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from datetime import date
 from typing import Any
 
 from app.carparks.errors import CarparkNotFoundError
-from app.carparks.helpers import haversine
+from app.carparks.helpers import haversine, rate_field
 from app.carparks.models import CarparkAvailability
+
+
+_RATE_FIELDS = (
+    "weekdays_rate_1",
+    "weekdays_rate_2",
+    "saturday_rate",
+    "sunday_ph_rate",
+)
 
 
 class StaticCarparkSource:
@@ -17,10 +25,26 @@ class StaticCarparkSource:
         source_name: str,
         id_prefix: str,
         lookup: Mapping[str, Mapping[str, Any]],
+        rates: Callable[[str], Mapping[str, Any] | None] | None = None,
     ) -> None:
         self.source_name = source_name
         self.id_prefix = id_prefix
         self.lookup = lookup
+        self.rates = rates
+
+    def _provider_rate_values(self, name: str) -> dict[str, Any] | None:
+        if self.rates is None:
+            return None
+        provider_values = self.rates(name) or {}
+        if not provider_values:
+            return None
+
+        normalized_provider_values = dict(provider_values)
+        for field in _RATE_FIELDS:
+            normalized_provider_values[field] = rate_field(
+                str(provider_values.get(field, "") or "")
+            )
+        return self._current_rate_values(normalized_provider_values)
 
     def _record(
         self,
@@ -35,6 +59,10 @@ class StaticCarparkSource:
 
         total_lots = int(info.get("total_lots", 0) or 0)
         rate_values = self._current_rate_values(info)
+        if not any(rate_values.get(field) for field in _RATE_FIELDS):
+            rate_values = (
+                self._provider_rate_values(str(info.get("name", ""))) or rate_values
+            )
         return CarparkAvailability(
             id=f"{self.id_prefix}{raw_id}",
             name=str(info["name"]),
@@ -66,13 +94,7 @@ class StaticCarparkSource:
 
     @staticmethod
     def _current_rate_values(info: Mapping[str, Any]) -> dict[str, Any]:
-        rate_fields = (
-            "weekdays_rate_1",
-            "weekdays_rate_2",
-            "saturday_rate",
-            "sunday_ph_rate",
-        )
-        values = {field: info.get(field) for field in rate_fields}
+        values = {field: info.get(field) for field in _RATE_FIELDS}
         if not any(values.values()):
             return {
                 **values,
@@ -100,7 +122,7 @@ class StaticCarparkSource:
             return {
                 field: None
                 for field in (
-                    *rate_fields,
+                    *_RATE_FIELDS,
                     "rate_source",
                     "rate_source_url",
                     "rate_as_of",

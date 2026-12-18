@@ -29,6 +29,13 @@ _RATES_CSV = _DATA_DIR / "CarparkRates.csv"
 RateRecord = dict[str, str]
 MAX_RATE_AGE_DAYS = 60
 
+# Reviewed display-name variants from coordinate-bearing supplemental sources.
+# Keep this list explicit: broad fuzzy matching can attach a mall tariff to a
+# nearby, separately operated carpark.
+_RATE_NAME_ALIASES = {
+    "singapore flyer car park": "singapore flyer",
+}
+
 
 def _normalise(name: str) -> str:
     """Collapse whitespace and lower-case a carpark name."""
@@ -137,13 +144,17 @@ def lookup_rate(development: str) -> RateRecord | None:
     convert them to ``None`` before storing.
     """
     key = _normalise(development)
-    for candidate in (
-        _PRIMARY.get(key),
-        _STRIPPED.get(key),
-        _CANONICAL.get(canonicalise_name(development)),
-    ):
-        if candidate is not None and rate_is_current(candidate):
-            return candidate
+    candidate_names = (key, _RATE_NAME_ALIASES.get(key, ""))
+    for candidate_name in candidate_names:
+        if not candidate_name:
+            continue
+        for candidate in (
+            _PRIMARY.get(candidate_name),
+            _STRIPPED.get(candidate_name),
+            _CANONICAL.get(canonicalise_name(candidate_name)),
+        ):
+            if candidate is not None and rate_is_current(candidate):
+                return candidate
     return None
 
 

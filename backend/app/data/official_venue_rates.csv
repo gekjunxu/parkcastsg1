@@ -1,0 +1,2 @@
+carpark_id,external_id,weekdays_rate_1,weekdays_rate_2,saturday_rate,sunday_ph_rate,rate_source,rate_source_url,rate_as_of,rate_valid_until
+OSM_WAY_171981662,way/171981662,Daily 0500-0200: $0.035 per minute; max $30 per day,,Daily 0500-0200: $0.035 per minute; max $30 per day,Daily 0500-0200: $0.035 per minute; max $30 per day,Gardens by the Bay official getting-here page,https://www.gardensbythebay.com.sg/en/plan-your-visit/getting-here.html,2026-12-18,

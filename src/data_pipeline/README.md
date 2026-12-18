@@ -32,6 +32,10 @@ database pipeline.
   Changi Airport, Temasek Polytechnic, Singapore Polytechnic, Leisure Park
   Kallang, Marina Bay Sands, and Mandai Wildlife Reserve, then overlays rates onto matching Parking Kaki IDs without creating
   duplicate locations. It fails closed when a page or stable target changes.
+- `fetch_official_venue_rates.py`: parses the maintained Gardens by the Bay
+  parking page and overlays its shared Bayfront Plaza/The Meadow tariff onto
+  the existing Parking Kaki and OpenStreetMap records. It never creates a
+  venue from a name alone and fails closed when a stable target disappears.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
@@ -78,6 +82,10 @@ database pipeline.
   Singapore-area Overpass queries. It excludes private/permit/resident,
   street-side, drop-off, and vehicle-only facilities, removes locations
   already covered by the other catalogues, and imports no rates or capacity.
+  Reviewed operator tariffs for OSM IDs live in the separate
+  `official_venue_rates.csv` sidecar so an OSM refresh cannot erase them; the
+  backend can also enrich exact names from the current LTA rate table without
+  changing the map catalogue.
 - `geocode_rates_carparks.py`: geocodes current rate-catalogue entries that are
   not in any bundled Singapore catalogue, with a 40-metre duplicate guard.
 - `generate_coords.py`: converts HDB SVY21 coordinates to WGS84.
@@ -191,6 +199,7 @@ python src/data_pipeline/fetch_parking_kaki_carparks.py
 python src/data_pipeline/fetch_capitaland_carparks.py
 python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
+python src/data_pipeline/fetch_official_venue_rates.py
 python src/data_pipeline/geocode_rates_carparks.py
 ```
 
@@ -286,6 +295,12 @@ publishes the shared WEST/EAST car tariff; the importer maps it onto the
 existing `sgcm:1235` WEST and `sgcm:422` Singapore Zoo/Night Safari rows. The
 nearby Mandai Orchid Garden row remains rate-unknown because the official page
 does not identify it as one of those two carparks.
+[Gardens by the Bay's maintained getting-here page](https://www.gardensbythebay.com.sg/en/plan-your-visit/getting-here.html)
+publishes the shared Bay South car tariff and names the Bayfront Plaza and The
+Meadow facilities. `fetch_official_venue_rates.py` maps that tariff only onto
+the existing Bayfront Plaza Parking Kaki record and The Meadow OSM record;
+other Gardens carparks remain unadded when no stable coordinate-bearing match
+is available.
 
 ITE's maintained [College Central](https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/),
 [College East](https://www.ite.edu.sg/about-ite/colleges/college-east/locate-us/),
@@ -300,7 +315,8 @@ Management House. `fetch_sim_carparks.py` keeps those two official records
 separate from the Parking Kaki overlay; the tariff is refreshed independently
 and expires after 60 days at runtime.
 
-Run `fetch_official_campus_rates.py` after a Parking Kaki refresh. The parser
+Run `fetch_official_campus_rates.py` after a Parking Kaki refresh, then run
+`fetch_official_venue_rates.py` after refreshing OSM. The parsers
 uses the official pages as the maintained source and records both the direct
 source URL and refresh date;
 the runtime adapter hides these rates after 60 days. For an offline review,
@@ -314,9 +330,12 @@ not an operator's current public-access policy. Named locations may have a
 blank access tag; unnamed locations are imported only when OSM explicitly says
 `yes`, `public`, `permissive`, `destination`, or `customers`. The UI
 deliberately shows unknown availability and rate data; users should confirm
-signage and access conditions on arrival. The Overpass servers are shared
-public services, so a refresh can require a retry or a locally supplied JSON
-response.
+signage and access conditions on arrival. Exact OSM names and a short list of
+reviewed display-name aliases can receive a current LTA rate-table match at
+runtime (for example, Singapore Expo and Singapore Flyer Car Park), with the
+same source URL/date freshness guard; unmatched names remain rate-unknown.
+The Overpass servers are shared public services, so a refresh can require a
+retry or a locally supplied JSON response.
 
 ## Verified rate corrections
 

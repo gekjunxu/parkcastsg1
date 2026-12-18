@@ -150,6 +150,15 @@ class StaticDatasetTests(unittest.TestCase):
         self.assertTrue(any(row["name"].startswith("Mapped carpark") for row in osm_rows))
         self.assertNotIn("weekdays_rate_1", osm_rows[0])
 
+        with (DATA_DIR / "official_venue_rates.csv").open(encoding="utf-8", newline="") as handle:
+            venue_rate_rows = list(csv.DictReader(handle))
+        meadow = next(row for row in venue_rate_rows if row["external_id"] == "way/171981662")
+        self.assertEqual(
+            meadow["rate_source"],
+            "Gardens by the Bay official getting-here page",
+        )
+        self.assertTrue(meadow["rate_source_url"])
+
     def test_jtc_rows_transform_coordinates_and_remove_existing_locations(self):
         records = [
             {

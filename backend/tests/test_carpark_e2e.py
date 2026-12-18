@@ -76,6 +76,8 @@ class CarparkEndToEndTests(unittest.TestCase):
             parking_kaki_response = client.get(f"/api/v1/carparks/PK_{parking_kaki_id}")
             mandai_response = client.get("/api/v1/carparks/PK_SGCM_1235")
             osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
+            expo_response = client.get("/api/v1/carparks/OSM_WAY_171494334")
+            flyer_response = client.get("/api/v1/carparks/OSM_WAY_172474137")
             suss_response = client.get(f"/api/v1/carparks/SUSS_{suss_id}")
             sim_response = client.get(f"/api/v1/carparks/SIM_{sim_id}")
 
@@ -87,6 +89,8 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(parking_kaki_response.status_code, 200)
         self.assertEqual(mandai_response.status_code, 200)
         self.assertEqual(osm_response.status_code, 200)
+        self.assertEqual(expo_response.status_code, 200)
+        self.assertEqual(flyer_response.status_code, 200)
         self.assertEqual(suss_response.status_code, 200)
         self.assertEqual(sim_response.status_code, 200)
         self.assertEqual(jtc_response.json()["source"], "jtc")
@@ -106,6 +110,18 @@ class CarparkEndToEndTests(unittest.TestCase):
         )
         self.assertIn("$3 first hour", mandai_response.json()["weekdays_rate_1"])
         self.assertEqual(osm_response.json()["source"], "osm")
+        self.assertEqual(expo_response.json()["source"], "osm")
+        self.assertEqual(
+            expo_response.json()["rate_source"],
+            "LTA OneMotoring parking rates",
+        )
+        self.assertIn("$1.80", expo_response.json()["weekdays_rate_1"])
+        self.assertEqual(flyer_response.json()["source"], "osm")
+        self.assertEqual(
+            flyer_response.json()["rate_source"],
+            "LTA OneMotoring parking rates",
+        )
+        self.assertIn("$2.50", flyer_response.json()["weekdays_rate_1"])
         self.assertEqual(suss_response.json()["source"], "suss")
         self.assertEqual(sim_response.json()["source"], "sim")
         self.assertEqual(jtc_response.json()["crowd_level"], "unknown")

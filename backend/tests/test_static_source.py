@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+from datetime import date
 from unittest.mock import AsyncMock, patch
 
 from app.carparks.errors import CarparkNotFoundError
@@ -82,6 +83,55 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(detail.rate_source_url)
         self.assertIsNone(detail.rate_as_of)
         self.assertIsNone(detail.rate_valid_until)
+
+    async def test_optional_rate_provider_adds_current_rates_to_location_only_catalogues(self):
+        source = StaticCarparkSource(
+            "osm",
+            "OSM_",
+            {
+                "EXPO": {
+                    **LOOKUP["A1000"],
+                    "name": "Singapore Expo",
+                    "weekdays_rate_1": None,
+                    "rate_source": None,
+                    "rate_source_url": None,
+                    "rate_as_of": None,
+                    "rate_valid_until": None,
+                }
+            },
+            lambda name: {
+                "weekdays_rate_1": "Daily: $1.80 per hour",
+                "rate_source": "Maintained rate table",
+                "rate_source_url": "https://example.test/rates",
+                "rate_as_of": date.today().isoformat(),
+            }
+            if name == "Singapore Expo"
+            else None,
+        )
+
+        detail = await source.get_by_id("OSM_EXPO", None, None)
+
+        self.assertEqual(detail.weekdays_rate_1, "Daily: $1.80 per hour")
+        self.assertEqual(detail.rate_source, "Maintained rate table")
+        self.assertEqual(detail.rate_source_url, "https://example.test/rates")
+
+    async def test_optional_rate_provider_does_not_expose_stale_rates(self):
+        source = StaticCarparkSource(
+            "osm",
+            "OSM_",
+            {"EXPO": {**LOOKUP["A1000"], "name": "Singapore Expo", "weekdays_rate_1": None}},
+            lambda name: {
+                "weekdays_rate_1": "$1.80/hour",
+                "rate_source": "Old source",
+                "rate_source_url": "https://example.test/rates",
+                "rate_as_of": "2000-01-01",
+            },
+        )
+
+        detail = await source.get_by_id("OSM_EXPO", None, None)
+
+        self.assertIsNone(detail.weekdays_rate_1)
+        self.assertIsNone(detail.rate_source)
 
     async def test_unknown_id_uses_source_specific_not_found_error(self):
         with self.assertRaisesRegex(CarparkNotFoundError, "JTC carpark 'JTC_MISSING' not found"):
