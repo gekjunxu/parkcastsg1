@@ -38,6 +38,34 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"], "URA carpark 'URA_DOES_NOT_EXIST' not found")
 
+    def test_official_mall_rate_overlays_are_available_from_static_api(self):
+        expected = {
+            "PK_LL_PLQ": ("Paya Lebar Quarter official getting-here page", "$2.34"),
+            "PK_GP_CHIJK8YTCI8V2JERKDFLTBRI27Y": (
+                "Waterway Point official visit page",
+                "$1.50",
+            ),
+            "PK_SGCM_712": ("NEX official parking page", "$1.50"),
+            "PK_SGCM_925": ("Hillion Mall official parking information page", "$1.48"),
+            "PK_SGCM_851": ("The Seletar Mall official getting-here page", "$1.50"),
+            "PK_SGCM_1184": ("The Woodleigh Mall official visit page", "$1.55"),
+            "PK_SGCM_852": ("KINEX official getting-here page", "$1.80"),
+        }
+
+        with TestClient(app) as client:
+            responses = {
+                carpark_id: client.get(f"/api/v1/carparks/{carpark_id}")
+                for carpark_id in expected
+            }
+
+        for carpark_id, (source, amount) in expected.items():
+            self.assertEqual(responses[carpark_id].status_code, 200, carpark_id)
+            body = responses[carpark_id].json()
+            self.assertEqual(body["source"], "parkingkaki")
+            self.assertEqual(body["rate_source"], source)
+            self.assertIn(amount, body["weekdays_rate_1"])
+            self.assertTrue(body["rate_source_url"].startswith("https://"))
+
     def test_pasir_ris_mall_supplemental_detail_is_available_with_published_rate(self):
         self.assertIn("pasir ris mall", SUPPLEMENTAL_CARPARK_LOOKUP)
 
