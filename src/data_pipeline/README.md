@@ -128,7 +128,7 @@ location availability-capable.
 
 The official campus rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,
-and NYP locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
+NYP, and Republic Polytechnic locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
 publishes a public motor-vehicle rate and a daily lunch-time free period.
@@ -139,7 +139,9 @@ four of the six named sites, while the two without stable coordinates remain
 unadded. NAFA's [campus facilities page](https://www.nafa.edu.sg/campus-facilities)
 publishes a daily tariff for the existing NAFA row. NYP's [visit page](https://www.nyp.edu.sg/visit)
 publishes a visitor rate, Sunday/public-holiday free window, and no-overnight
-rule for the existing Nanyang Polytechnic row. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
+rule for the existing Nanyang Polytechnic row. Republic Polytechnic's [getting-to-RP page](https://www.rp.edu.sg/student/campus/getting-to-rp/)
+publishes the public $1.20/hour rate and day/night sessions for its existing
+row. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.
 

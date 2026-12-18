@@ -13,6 +13,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_nie_page,
     parse_nyp_page,
     parse_ntu_page,
+    parse_rp_page,
     parse_sutd_page,
 )
 
@@ -89,6 +90,15 @@ NYP_PAGE = """
 <p>No overnight parking is allowed.</p>
 """
 
+RP_PAGE = """
+<h1>Getting to RP</h1>
+<p>Parking information</p>
+<p>Students and members of the public can park at Carpark P1, P3, or P4.</p>
+<p>Parking rates:</p>
+<p>Cars: $1.20 per hour, charged by per minute (no daily cap)</p>
+<p>Day Session: 7:00am – 10:30pm | Night Session: 10:30pm – 7:00am</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -118,6 +128,7 @@ class OfficialCampusRateTests(unittest.TestCase):
             "gp:47",
             "mot:nanyang-academy-of-fine-arts-nafa",
             "gp:279",
+            "sgcm:642",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -197,6 +208,18 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(overrides["gp:279"]["rate_source"], "NYP official visit page")
         self.assertEqual(overrides["gp:279"]["rate_as_of"], "2026-12-18")
 
+    def test_rp_parser_maps_public_rate_and_day_night_sessions(self):
+        overrides = parse_rp_page(RP_PAGE, self.AS_OF)
+        schedule = overrides["sgcm:642"]["weekdays_rate_1"]
+
+        self.assertEqual(
+            schedule,
+            "Daily 0700-2230: $1.20 per hour; Daily 2230-0700: $1.20 per hour",
+        )
+        self.assertEqual(overrides["sgcm:642"]["saturday_rate"], schedule)
+        self.assertEqual(overrides["sgcm:642"]["sunday_ph_rate"], schedule)
+        self.assertEqual(overrides["sgcm:642"]["rate_source"], "Republic Polytechnic official getting-to-RP page")
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -206,6 +229,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "nie": NIE_PAGE,
                 "nafa": NAFA_PAGE,
                 "nyp": NYP_PAGE,
+                "rp": RP_PAGE,
             },
             self.AS_OF,
         )
