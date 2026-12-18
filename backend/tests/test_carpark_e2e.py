@@ -81,6 +81,10 @@ class CarparkEndToEndTests(unittest.TestCase):
             funan_response = client.get("/api/v1/carparks/LTA_66")
             vivocity_response = client.get("/api/v1/carparks/LTA_16")
             paragon_response = client.get("/api/v1/carparks/LTA_55")
+            raffles_city_response = client.get("/api/v1/carparks/LTA_3")
+            clarke_quay_response = client.get("/api/v1/carparks/LTA_59")
+            cineleisure_response = client.get("/api/v1/carparks/LTA_11")
+            resorts_world_response = client.get("/api/v1/carparks/LTA_26")
             osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
             expo_response = client.get("/api/v1/carparks/OSM_WAY_171494334")
             flyer_response = client.get("/api/v1/carparks/OSM_WAY_172474137")
@@ -100,6 +104,10 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(funan_response.status_code, 200)
         self.assertEqual(vivocity_response.status_code, 200)
         self.assertEqual(paragon_response.status_code, 200)
+        self.assertEqual(raffles_city_response.status_code, 200)
+        self.assertEqual(clarke_quay_response.status_code, 200)
+        self.assertEqual(cineleisure_response.status_code, 200)
+        self.assertEqual(resorts_world_response.status_code, 200)
         self.assertEqual(osm_response.status_code, 200)
         self.assertEqual(expo_response.status_code, 200)
         self.assertEqual(flyer_response.status_code, 200)
@@ -142,6 +150,26 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertIn("$1.60", vivocity_response.json()["weekdays_rate_1"])
         self.assertEqual(paragon_response.json()["rate_source"], "Paragon official getting-here page")
         self.assertIn("$3.00", paragon_response.json()["weekdays_rate_1"])
+        self.assertEqual(
+            raffles_city_response.json()["rate_source"],
+            "Raffles City official concierge page",
+        )
+        self.assertIn("$2.60", raffles_city_response.json()["weekdays_rate_1"])
+        self.assertEqual(
+            clarke_quay_response.json()["rate_source"],
+            "CQ @ Clarke Quay official concierge page",
+        )
+        self.assertIn("$3.00", clarke_quay_response.json()["sunday_ph_rate"])
+        self.assertEqual(
+            cineleisure_response.json()["rate_source"],
+            "Cineleisure official parking page",
+        )
+        self.assertIn("$0.04", cineleisure_response.json()["weekdays_rate_2"])
+        self.assertEqual(
+            resorts_world_response.json()["rate_source"],
+            "Resorts World Sentosa official getting-here page",
+        )
+        self.assertIn("$13.10/day", resorts_world_response.json()["weekdays_rate_1"])
         self.assertEqual(osm_response.json()["source"], "osm")
         self.assertEqual(expo_response.json()["source"], "osm")
         self.assertEqual(

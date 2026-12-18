@@ -29,11 +29,16 @@ _RATES_CSV = _DATA_DIR / "CarparkRates.csv"
 RateRecord = dict[str, str]
 MAX_RATE_AGE_DAYS = 60
 
-# Reviewed display-name variants from coordinate-bearing supplemental sources.
-# Keep this list explicit: broad fuzzy matching can attach a mall tariff to a
-# nearby, separately operated carpark.
+# Reviewed display-name variants from coordinate-bearing sources. Keep this
+# list explicit: broad fuzzy matching can attach a mall tariff to a nearby,
+# separately operated carpark. These aliases are only for the maintained LTA
+# location catalogue and do not change the source/provenance of the rate row.
 _RATE_NAME_ALIASES = {
     "singapore flyer car park": "singapore flyer",
+    "hilton orchard": "hilton singapore orchard",
+    "centrepoint": "the centrepoint",
+    "esplanade": "the esplanade",
+    "millenia singapore": "millenia singapore (basement car park)",
 }
 
 

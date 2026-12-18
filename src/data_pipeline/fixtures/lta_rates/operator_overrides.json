@@ -1,5 +1,29 @@
 [
   {
+    "carpark": "CQ @ Clarke Quay",
+    "category": "South & CBD",
+    "weekdays_rate_1": "Mon-Sat/Eve PH 0700-0659 next day: $1.60 1st hr; $0.55 per 15 mins; 10-min grace",
+    "weekdays_rate_2": "Mon-Sat/Eve PH 0700-0659 next day: $1.60 1st hr; $0.55 per 15 mins; 10-min grace",
+    "saturday_rate": "Mon-Sat/Eve PH 0700-0659 next day: $1.60 1st hr; $0.55 per 15 mins; 10-min grace",
+    "sunday_publicholiday_rate": "Sun/PH 0700-0659 next day: $3.00 per entry; 10-min grace",
+    "rate_source": "CQ @ Clarke Quay official concierge page",
+    "rate_source_url": "https://www.capitaland.com/sg/malls/clarkequay/en/concierge.html",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "Cineleisure",
+    "category": "Orchard",
+    "weekdays_rate_1": "Mon-Fri 0700-1659: $2.40 1st hr; $1.40 per 30 mins",
+    "weekdays_rate_2": "Mon-Fri 1700-0659: $0.04 per min",
+    "saturday_rate": "Sat/Sun/PH 0700-1059: $4.80 per entry; 1100-1959: $2.50 per hr; 2000-0659: $0.05 per min",
+    "sunday_publicholiday_rate": "Same as Saturday",
+    "rate_source": "Cineleisure official parking page",
+    "rate_source_url": "https://cineleisure.com.sg/parking/",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
     "carpark": "Funan Mall",
     "category": "South & CBD",
     "weekdays_rate_1": "Mon-Fri/Eve PH 0000-1759: $2.40 1st hr; $0.65 per 15 mins; 10-min grace",
@@ -20,6 +44,30 @@
     "sunday_publicholiday_rate": "Sun/PH 0300-1659: $3.00 1st hr; $1.60 per 30 mins; 1700-0259: $4.60 per entry",
     "rate_source": "Paragon official getting-here page",
     "rate_source_url": "https://paragon.com.sg/services/getting-here/",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "Raffles City",
+    "category": "South & CBD",
+    "weekdays_rate_1": "Mon-Fri 0800-1759: $2.60 1st hr; $0.65 per 15 mins; 10-min grace",
+    "weekdays_rate_2": "Mon-Fri 1800-0759 next day: $3.25 per entry",
+    "saturday_rate": "Sat/Sun/PH 0800-0759 next day: $2.60 1st 2 hrs; $0.65 per 15 mins; 10-min grace",
+    "sunday_publicholiday_rate": "Sat/Sun/PH 0800-0759 next day: $2.60 1st 2 hrs; $0.65 per 15 mins; 10-min grace",
+    "rate_source": "Raffles City official concierge page",
+    "rate_source_url": "https://www.capitaland.com/sg/malls/rafflescity/en/concierge.html",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "Resorts World",
+    "category": "Singapore Attractions",
+    "weekdays_rate_1": "Mon-Thu/PH excluded 0000-2359: $6.50 1st hr; $1.10 per 30 mins; cap $13.10/day; 10-min grace",
+    "weekdays_rate_2": "Mon-Thu/PH excluded 0000-2359: $6.50 1st hr; $1.10 per 30 mins; cap $13.10/day; 10-min grace",
+    "saturday_rate": "Fri-Sun/PH 0000-2359: $9.70 1st hr; $1.10 per 30 mins; cap $16.30/day; 10-min grace",
+    "sunday_publicholiday_rate": "Fri-Sun/PH 0000-2359: $9.70 1st hr; $1.10 per 30 mins; cap $16.30/day; 10-min grace",
+    "rate_source": "Resorts World Sentosa official getting-here page",
+    "rate_source_url": "https://www.rwsentosa.com/en/about/getting-here",
     "rate_as_of": "2026-12-18",
     "rate_valid_until": ""
   },

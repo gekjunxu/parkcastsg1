@@ -31,17 +31,33 @@ import re
 FUNAN_URL = "https://www.capitaland.com/sg/malls/funan/en/concierge.html"
 VIVOCITY_URL = "https://www.vivocity.com.sg/about-us"
 PARAGON_URL = "https://paragon.com.sg/services/getting-here/"
+RAFFLES_CITY_URL = "https://www.capitaland.com/sg/malls/rafflescity/en/concierge.html"
+CLARKE_QUAY_URL = "https://www.capitaland.com/sg/malls/clarkequay/en/concierge.html"
+CINELEISURE_URL = "https://cineleisure.com.sg/parking/"
+RESORTS_WORLD_URL = "https://www.rwsentosa.com/en/about/getting-here"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 DATA_DIR = REPO_ROOT / "backend" / "app" / "data"
 LTA_CARPARKS_CSV = DATA_DIR / "lta_carparks.csv"
 OUTPUT_JSON = REPO_ROOT / "src" / "data_pipeline" / "fixtures" / "lta_rates" / "operator_overrides.json"
 
-_PAGES = ("funan", "vivocity", "paragon")
+_PAGES = (
+    "funan",
+    "vivocity",
+    "paragon",
+    "raffles_city",
+    "clarke_quay",
+    "cineleisure",
+    "resorts_world",
+)
 _PAGE_URLS = {
     "funan": FUNAN_URL,
     "vivocity": VIVOCITY_URL,
     "paragon": PARAGON_URL,
+    "raffles_city": RAFFLES_CITY_URL,
+    "clarke_quay": CLARKE_QUAY_URL,
+    "cineleisure": CINELEISURE_URL,
+    "resorts_world": RESORTS_WORLD_URL,
 }
 _PAGE_FILENAMES = {key: f"{key}.html" for key in _PAGES}
 
@@ -53,6 +69,10 @@ _TARGETS = {
     "16": ("VivoCity P3", "vivocity"),
     "50": ("VivoCity P2", "vivocity"),
     "55": ("Paragon", "paragon"),
+    "3": ("Raffles City", "raffles_city"),
+    "59": ("CQ @ Clarke Quay", "clarke_quay"),
+    "11": ("Cineleisure", "cineleisure"),
+    "26": ("Resorts World", "resorts_world"),
 }
 
 _RATE_FIELDS = (
@@ -290,6 +310,232 @@ def parse_paragon_page(html: str, as_of: date) -> list[dict[str, str]]:
     ]
 
 
+def parse_raffles_city_page(html: str, as_of: date) -> list[dict[str, str]]:
+    """Parse Raffles City's current public car tariff."""
+    text = _plain_text(html)
+    lowered = text.lower()
+    for marker in (
+        "what are the car park charges?",
+        "monday",
+        "saturday, sunday and public holidays",
+        "grace period",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"official Raffles City page is missing expected marker: {marker}")
+
+    first_hour = _required_match(
+        text, r"8am\s+to\s+5\.59pm:\s*s?\$\s*([0-9.]+)\s+for\s+first\s+hour", "Raffles City"
+    )
+    subsequent = _required_match(
+        text, r"s?\$\s*([0-9.]+)\s+for\s+subsequent\s+15\s+minutes", "Raffles City"
+    )
+    evening = _required_match(
+        text,
+        r"6pm\s+to\s+7\.59am\s+\(the\s+next\s+day\):\s*s?\$\s*([0-9.]+)\s+per\s+entry",
+        "Raffles City",
+    )
+    weekend_first = _required_match(
+        text,
+        r"8am\s+to\s+7\.59am\s+\(the\s+next\s+day\):\s*s?\$\s*([0-9.]+)\s+for\s+first\s+2\s+hours",
+        "Raffles City",
+    )
+    weekend_subsequent = _required_match(
+        text,
+        r"8am\s+to\s+7\.59am\s+\(the\s+next\s+day\):.*?s?\$\s*([0-9.]+)\s+for\s+subsequent\s+15\s+mins",
+        "Raffles City",
+    )
+    weekday = (
+        f"Mon-Fri 0800-1759: ${first_hour.group(1)} 1st hr; "
+        f"${subsequent.group(1)} per 15 mins; 10-min grace"
+    )
+    weekend = (
+        f"Sat/Sun/PH 0800-0759 next day: ${weekend_first.group(1)} 1st 2 hrs; "
+        f"${weekend_subsequent.group(1)} per 15 mins; 10-min grace"
+    )
+    return [
+        _row(
+            "Raffles City",
+            "South & CBD",
+            {
+                "weekdays_rate_1": weekday,
+                "weekdays_rate_2": f"Mon-Fri 1800-0759 next day: ${evening.group(1)} per entry",
+                "saturday_rate": weekend,
+                "sunday_publicholiday_rate": weekend,
+            },
+            "Raffles City official concierge page",
+            RAFFLES_CITY_URL,
+            as_of,
+        )
+    ]
+
+
+def parse_clarke_quay_page(html: str, as_of: date) -> list[dict[str, str]]:
+    """Parse CQ @ Clarke Quay's current public car tariff."""
+    text = _plain_text(html)
+    lowered = text.lower()
+    for marker in (
+        "what are the carpark charges?",
+        "monday - saturday",
+        "sunday",
+        "grace period",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"official CQ @ Clarke Quay page is missing expected marker: {marker}")
+
+    first_hour = _required_match(
+        text, r"1st\s+hour\s*@\s*\$\s*([0-9.]+)", "CQ @ Clarke Quay"
+    )
+    subsequent = _required_match(
+        text,
+        r"\$\s*([0-9.]+)\s+for\s+subsequent\s+15\s+mins\s+or\s+part\s+thereof",
+        "CQ @ Clarke Quay",
+    )
+    sunday = _required_match(
+        text,
+        r"Sunday\s+&\s+Public\s+Holiday.*?\$\s*([0-9.]+)\s+per\s+entry",
+        "CQ @ Clarke Quay",
+    )
+    weekday = (
+        f"Mon-Sat/Eve PH 0700-0659 next day: ${first_hour.group(1)} 1st hr; "
+        f"${subsequent.group(1)} per 15 mins; 10-min grace"
+    )
+    sunday_rate = f"Sun/PH 0700-0659 next day: ${sunday.group(1)} per entry; 10-min grace"
+    return [
+        _row(
+            "CQ @ Clarke Quay",
+            "South & CBD",
+            {
+                "weekdays_rate_1": weekday,
+                "weekdays_rate_2": weekday,
+                "saturday_rate": weekday,
+                "sunday_publicholiday_rate": sunday_rate,
+            },
+            "CQ @ Clarke Quay official concierge page",
+            CLARKE_QUAY_URL,
+            as_of,
+        )
+    ]
+
+
+def parse_cineleisure_page(html: str, as_of: date) -> list[dict[str, str]]:
+    """Parse Cineleisure's current public car tariff."""
+    text = _plain_text(html)
+    lowered = text.lower()
+    for marker in (
+        "car park rates",
+        "mondays – fridays",
+        "saturdays & sundays/public holidays",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"official Cineleisure page is missing expected marker: {marker}")
+
+    first_hour = _required_match(
+        text,
+        r"07\.00am\s*[–-]\s*04\.59pm:\s*\$\s*([0-9.]+)\s+for\s+the\s+first\s+hour",
+        "Cineleisure",
+    )
+    subsequent = _required_match(
+        text,
+        r"Every\s+subsequent\s+30\s+minutes\s+or\s+part\s+thereof:\s*\$\s*([0-9.]+)",
+        "Cineleisure",
+    )
+    weekday_night = _required_match(
+        text,
+        r"05\.00pm\s*[–-]\s*06:59am:\s*\$\s*([0-9.]+)\s+per\s+minute",
+        "Cineleisure",
+    )
+    weekend_entry = _required_match(
+        text,
+        r"07\.00am\s*[–-]\s*10\.59am:\s*\$\s*([0-9.]+)\s+per\s+entry",
+        "Cineleisure",
+    )
+    weekend_hour = _required_match(
+        text,
+        r"11\.00am\s*[–-]\s*07\.59pm:\s*\$\s*([0-9.]+)\s+per\s+hour",
+        "Cineleisure",
+    )
+    weekend_night = _required_match(
+        text,
+        r"08\.00pm\s*[–-]\s*06:59am:\s*\$\s*([0-9.]+)\s+per\s+minute",
+        "Cineleisure",
+    )
+    return [
+        _row(
+            "Cineleisure",
+            "Orchard",
+            {
+                "weekdays_rate_1": (
+                    f"Mon-Fri 0700-1659: ${first_hour.group(1)} 1st hr; "
+                    f"${subsequent.group(1)} per 30 mins"
+                ),
+                "weekdays_rate_2": f"Mon-Fri 1700-0659: ${weekday_night.group(1)} per min",
+                "saturday_rate": (
+                    f"Sat/Sun/PH 0700-1059: ${weekend_entry.group(1)} per entry; "
+                    f"1100-1959: ${weekend_hour.group(1)} per hr; "
+                    f"2000-0659: ${weekend_night.group(1)} per min"
+                ),
+                "sunday_publicholiday_rate": "Same as Saturday",
+            },
+            "Cineleisure official parking page",
+            CINELEISURE_URL,
+            as_of,
+        )
+    ]
+
+
+def parse_resorts_world_page(html: str, as_of: date) -> list[dict[str, str]]:
+    """Parse Resorts World Sentosa's current public car tariff."""
+    text = _plain_text(html)
+    lowered = text.lower()
+    for marker in (
+        "car park charges",
+        "monday - thursday",
+        "friday/saturday/sunday/public holiday",
+        "grace period",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"official Resorts World Sentosa page is missing expected marker: {marker}")
+
+    weekday_first = _required_match(
+        text, r"Monday\s*-\s*Thursday.*?SGD\s*([0-9.]+)\s+for\s+1st\s+hour", "Resorts World Sentosa"
+    )
+    weekday_subsequent = _required_match(
+        text, r"Monday\s*-\s*Thursday.*?SGD\s*([0-9.]+)\s+for\s+half\s+hour\s+or\s+part\s+thereof", "Resorts World Sentosa"
+    )
+    weekday_cap = _required_match(
+        text, r"Monday\s*-\s*Thursday.*?Capped\s+at\s+SGD\s*([0-9.]+)\s+per\s+day", "Resorts World Sentosa"
+    )
+    weekend_first = _required_match(
+        text, r"Friday/Saturday/Sunday/Public\s+Holiday.*?SGD\s*([0-9.]+)\s+for\s+1st\s+hour", "Resorts World Sentosa"
+    )
+    weekend_cap = _required_match(
+        text, r"Friday/Saturday/Sunday/Public\s+Holiday.*?Capped\s+at\s+SGD\s*([0-9.]+)\s+per\s+day", "Resorts World Sentosa"
+    )
+    weekday = (
+        f"Mon-Thu/PH excluded 0000-2359: ${weekday_first.group(1)} 1st hr; "
+        f"${weekday_subsequent.group(1)} per 30 mins; cap ${weekday_cap.group(1)}/day; 10-min grace"
+    )
+    weekend = (
+        f"Fri-Sun/PH 0000-2359: ${weekend_first.group(1)} 1st hr; "
+        f"${weekday_subsequent.group(1)} per 30 mins; cap ${weekend_cap.group(1)}/day; 10-min grace"
+    )
+    return [
+        _row(
+            "Resorts World",
+            "Singapore Attractions",
+            {
+                "weekdays_rate_1": weekday,
+                "weekdays_rate_2": weekday,
+                "saturday_rate": weekend,
+                "sunday_publicholiday_rate": weekend,
+            },
+            "Resorts World Sentosa official getting-here page",
+            RESORTS_WORLD_URL,
+            as_of,
+        )
+    ]
+
+
 def build_operator_overrides(
     pages: dict[str, str], as_of: date
 ) -> list[dict[str, str]]:
@@ -301,6 +547,10 @@ def build_operator_overrides(
         *parse_funan_page(pages["funan"], as_of),
         *parse_vivocity_page(pages["vivocity"], as_of),
         *parse_paragon_page(pages["paragon"], as_of),
+        *parse_raffles_city_page(pages["raffles_city"], as_of),
+        *parse_clarke_quay_page(pages["clarke_quay"], as_of),
+        *parse_cineleisure_page(pages["cineleisure"], as_of),
+        *parse_resorts_world_page(pages["resorts_world"], as_of),
     ]
     if {row["carpark"] for row in rows} != {name for name, _ in _TARGETS.values()}:
         raise ValueError("official LTA parser did not produce the expected target names")

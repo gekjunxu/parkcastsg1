@@ -13,6 +13,7 @@ from src.data_pipeline.fetch_lta_rates import (
     write_rates,
 )
 from src.data_pipeline.fetch_official_lta_rates import (
+    _PAGES,
     build_operator_overrides,
 )
 
@@ -146,14 +147,23 @@ class LtaRatesDatasetTests(unittest.TestCase):
         fixture_dir = Path(__file__).parents[2] / "src" / "data_pipeline" / "fixtures" / "lta_rates"
         pages = {
             key: (fixture_dir / f"{key}.html").read_text(encoding="utf-8")
-            for key in ("funan", "vivocity", "paragon")
+            for key in _PAGES
         }
 
         rows = build_operator_overrides(pages, date(2026, 12, 18))
 
         self.assertEqual(
             {row["carpark"] for row in rows},
-            {"Funan Mall", "VivoCity P2", "VivoCity P3", "Paragon"},
+            {
+                "Funan Mall",
+                "VivoCity P2",
+                "VivoCity P3",
+                "Paragon",
+                "Raffles City",
+                "CQ @ Clarke Quay",
+                "Cineleisure",
+                "Resorts World",
+            },
         )
         self.assertEqual(
             next(row for row in rows if row["carpark"] == "Funan Mall")["rate_source"],
@@ -166,6 +176,14 @@ class LtaRatesDatasetTests(unittest.TestCase):
         self.assertIn(
             "+$2.10",
             next(row for row in rows if row["carpark"] == "Paragon")["weekdays_rate_1"],
+        )
+        self.assertEqual(
+            next(row for row in rows if row["carpark"] == "Raffles City")["rate_source_url"],
+            "https://www.capitaland.com/sg/malls/rafflescity/en/concierge.html",
+        )
+        self.assertIn(
+            "$16.30/day",
+            next(row for row in rows if row["carpark"] == "Resorts World")["saturday_rate"],
         )
 
 

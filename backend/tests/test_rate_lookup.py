@@ -26,13 +26,17 @@ class RateLookupTests(unittest.TestCase):
         self.assertIsNotNone(lookup_rate("Orchard Gateway"))
         self.assertIsNotNone(lookup_rate("Bt Panjang Plaza"))
         self.assertIsNotNone(lookup_rate("The Atrium@Orchard"))
+        self.assertIsNotNone(lookup_rate("Hilton Orchard"))
+        self.assertIsNotNone(lookup_rate("Centrepoint"))
+        self.assertIsNotNone(lookup_rate("Esplanade"))
+        self.assertIsNotNone(lookup_rate("Millenia Singapore"))
 
     def test_lta_rate_coverage_does_not_regress(self):
         matched = sum(
             lookup_rate(info["development"]) is not None
             for info in LTA_CARPARK_LOOKUP.values()
         )
-        self.assertGreaterEqual(matched, 33)
+        self.assertGreaterEqual(matched, 41)
 
     def test_downtown_east_uses_the_published_2026_rates(self):
         rates = lookup_rate("Downtown East")
@@ -98,14 +102,34 @@ class RateLookupTests(unittest.TestCase):
         funan = lookup_rate("Funan Mall")
         vivocity = lookup_rate("VivoCity P2")
         paragon = lookup_rate("Paragon")
+        raffles = lookup_rate("Raffles City")
+        clarke_quay = lookup_rate("CQ @ Clarke Quay")
+        cineleisure = lookup_rate("Cineleisure")
+        resorts_world = lookup_rate("Resorts World")
 
         self.assertIsNotNone(funan)
         self.assertIsNotNone(vivocity)
         self.assertIsNotNone(paragon)
-        assert funan is not None and vivocity is not None and paragon is not None
+        self.assertIsNotNone(raffles)
+        self.assertIsNotNone(clarke_quay)
+        self.assertIsNotNone(cineleisure)
+        self.assertIsNotNone(resorts_world)
+        assert (
+            funan is not None
+            and vivocity is not None
+            and paragon is not None
+            and raffles is not None
+            and clarke_quay is not None
+            and cineleisure is not None
+            and resorts_world is not None
+        )
         self.assertEqual(funan["rate_source"], "Funan official concierge page")
         self.assertIn("$2.20", vivocity["saturday_rate"])
         self.assertIn("+$2.10", paragon["weekdays_rate_1"])
+        self.assertEqual(raffles["rate_source"], "Raffles City official concierge page")
+        self.assertIn("$1.60", clarke_quay["weekdays_rate_1"])
+        self.assertIn("$0.04", cineleisure["weekdays_rate_2"])
+        self.assertIn("$13.10/day", resorts_world["weekdays_rate_1"])
 
     def test_rate_freshness_fails_closed(self):
         current = {
