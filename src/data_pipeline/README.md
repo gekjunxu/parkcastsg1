@@ -45,6 +45,9 @@ database pipeline.
 - `fetch_suss_carparks.py`: downloads SUSS's maintained visitor-parking and
   campus-location pages, parses the Clementi Campus visitor tariff, and writes
   one campus-level record using the official embedded map anchor.
+- `fetch_sim_carparks.py`: downloads SIM's maintained contact page, parses the
+  Clementi Campus and Management House tariffs, and writes two campus-level
+  records tied to the official address/map listings.
 - `fetch_parking_kaki_carparks.py`: downloads the public
   [Parking Kaki inventory](https://parkingkaki.com/) and keeps only Singapore
   non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
@@ -115,6 +118,7 @@ python src/data_pipeline/fetch_nus_carparks.py
 python src/data_pipeline/fetch_smu_carparks.py
 python src/data_pipeline/fetch_ite_carparks.py
 python src/data_pipeline/fetch_suss_carparks.py
+python src/data_pipeline/fetch_sim_carparks.py
 python src/data_pipeline/fetch_parking_kaki_carparks.py
 python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
@@ -122,7 +126,7 @@ python src/data_pipeline/fetch_openstreetmap_carparks.py
 
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
-existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, Parking Kaki,
+existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, SIM, Parking Kaki,
 and OpenStreetMap locations. Run the NUS refresh before the Parking Kaki and
 OpenStreetMap refreshes when all are being regenerated, so official rows
 replace overlapping aggregator/map rows. Static rate-bearing sources also
@@ -187,6 +191,12 @@ and [College West](https://www.ite.edu.sg/about-ite/colleges/college-west/locate
 pages publish visitor rates, free Sunday/public-holiday windows, and overnight
 caps. `fetch_ite_carparks.py` keeps those three official campus records separate
 from the Parking Kaki overlay so they remain independently refreshable.
+
+SIM's maintained [contact page](https://www.sim.edu.sg/contact-us) publishes
+parking charges, grace period, and operating hours for its Clementi Campus and
+Management House. `fetch_sim_carparks.py` keeps those two official records
+separate from the Parking Kaki overlay; the tariff is refreshed independently
+and expires after 60 days at runtime.
 
 Run `fetch_official_campus_rates.py` after a Parking Kaki refresh. The parser
 uses the official pages as the maintained source and records the refresh date;

@@ -145,6 +145,7 @@ def _load_existing_points() -> list[tuple[float, float]]:
         "nparks_carparks.csv",
         "ite_carparks.csv",
         "suss_carparks.csv",
+        "sim_carparks.csv",
         "parking_kaki_carparks.csv",
         "supplemental_carparks.csv",
     ):

@@ -159,6 +159,9 @@ The bundled catalogues live in `backend/app/data/`:
 - `suss_carparks.csv`: the SUSS Clementi Campus visitor carpark and current
   visitor tariff from SUSS's official student-resources and campus-location
   pages. Runtime expiry hides the tariff after 60 days without a refresh.
+- `sim_carparks.csv`: SIM's Clementi Campus and Management House carparks,
+  with current tariffs from SIM's official contact page. Runtime expiry hides
+  the tariff after 60 days without a refresh.
 - `parking_kaki_carparks.csv`: Singapore-only private, mall, campus, and
   operator locations from the public Parking Kaki/SG Park Where inventory,
   excluding HDB/LTA/EV-only rows and coordinates already covered by the other

@@ -8,6 +8,7 @@ from app.carparks.sources.static import StaticCarparkSource
 from app.data.ite_carpark_lookup import ITE_CARPARK_LOOKUP
 from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
 from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
+from app.data.sim_carpark_lookup import SIM_CARPARK_LOOKUP
 
 
 LOOKUP = {
@@ -110,6 +111,17 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.source, "suss")
         self.assertEqual(result.name, "SUSS Clementi Campus")
         self.assertEqual(result.night_parking, False)
+
+    async def test_sim_catalogue_keys_are_raw_under_the_prefixed_route(self):
+        raw_id = next(iter(SIM_CARPARK_LOOKUP))
+        source = next(source for source in build_default_service().sources if source.source_name == "sim")
+
+        result = await source.get_by_id(f"SIM_{raw_id}", None, None)
+
+        self.assertEqual(result.id, f"SIM_{raw_id}")
+        self.assertEqual(result.source, "sim")
+        self.assertIn("SIM", result.name)
+        self.assertEqual(result.rate_source, "SIM official contact page")
 
 
 if __name__ == "__main__":

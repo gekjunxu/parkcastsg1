@@ -8,6 +8,7 @@ export type CarparkSource =
     | 'smu'
     | 'ite'
     | 'suss'
+    | 'sim'
     | 'jtc'
     | 'nparks'
     | 'parkingkaki'

@@ -300,6 +300,8 @@ export function CarparkDetailPage() {
                         ? 'ITE official college-page catalogue'
                       : carpark.source === 'suss'
                         ? 'SUSS official campus-page catalogue'
+                      : carpark.source === 'sim'
+                        ? 'SIM official campus-page catalogue'
                       : carpark.source === 'jtc'
                         ? 'JTC maintained parking catalogue'
                         : carpark.source === 'nparks'

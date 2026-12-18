@@ -25,6 +25,7 @@ class StaticDatasetTests(unittest.TestCase):
             "smu_carparks.csv",
             "ite_carparks.csv",
             "suss_carparks.csv",
+            "sim_carparks.csv",
             "nus_carparks.csv",
             "parking_kaki_carparks.csv",
             "openstreetmap_carparks.csv",
@@ -77,6 +78,15 @@ class StaticDatasetTests(unittest.TestCase):
         self.assertEqual({row["carpark_id"] for row in suss_rows}, {"SUSS_CLEMENTI"})
         self.assertEqual(suss_rows[0]["rate_source"], "SUSS official student-resources page")
         self.assertIn("Public holidays: closed", suss_rows[0]["sunday_ph_rate"])
+
+        with (DATA_DIR / "sim_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            sim_rows = list(csv.DictReader(handle))
+        self.assertEqual(
+            {row["carpark_id"] for row in sim_rows},
+            {"SIM_CLEMENTI", "SIM_MANAGEMENT_HOUSE"},
+        )
+        self.assertTrue(all(row["rate_source"] == "SIM official contact page" for row in sim_rows))
+        self.assertIn("$2.50 per entry", sim_rows[1]["saturday_rate"])
 
         with (DATA_DIR / "nus_carparks.csv").open(encoding="utf-8", newline="") as handle:
             nus_rows = list(csv.DictReader(handle))

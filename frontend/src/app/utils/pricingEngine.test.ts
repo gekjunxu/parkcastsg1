@@ -214,6 +214,17 @@ test('keeps SUSS Sunday pricing separate from its public-holiday closure', () =>
   assert.equal(parseTextRate(rate, 12, 5), null)
 })
 
+test('parses official SIM campus rates as custom operator pricing', () => {
+  const cp = makeLtaCarpark('0600-2300: $1.32 per hour (30-min block)')
+  cp.id = 'SIM_CLEMENTI'
+  cp.source = 'sim'
+  cp.saturdayRate = cp.weekdaysRate1
+  cp.sundayPhRate = 'Sunday 0600-2300: $1.32 per hour (30-min block); Public holidays: closed'
+
+  assert.equal(getNumericLiveCarRate(cp), 1.32)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-2300: $1.32 per hour'))
+})
+
 test('does not apply HDB rates to static URA records without pricing data', () => {
   const cp = makeLtaCarpark('')
   cp.id = 'URA_A0001'
