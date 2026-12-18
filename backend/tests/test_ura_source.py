@@ -1,5 +1,6 @@
 import json
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -25,6 +26,7 @@ LOOKUP = {
         "total_lots": 42,
     },
 }
+SINGAPORE_TZ = timezone(timedelta(hours=8))
 
 
 class UraSourceTests(unittest.IsolatedAsyncioTestCase):
@@ -123,6 +125,7 @@ class UraSourceTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_daily_details_are_cached_and_projected_for_car_rows(self):
+        expected_rate_date = datetime.now(SINGAPORE_TZ).date().isoformat()
         requests = []
 
         async def handler(request):
@@ -187,7 +190,7 @@ class UraSourceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(result.rate_source, "URA Car Park Details API")
         self.assertEqual(result.rate_source_url, "https://eservice.ura.gov.sg/maps/api/")
-        self.assertEqual(result.rate_as_of, "2026-12-18")
+        self.assertEqual(result.rate_as_of, expected_rate_date)
         self.assertIsNone(result.weekdays_rate_2)
         self.assertEqual(detail.weekdays_rate_1, result.weekdays_rate_1)
 

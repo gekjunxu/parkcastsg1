@@ -10,6 +10,8 @@ import {
   parseTextRate,
 } from './pricingEngine'
 
+const FIXED_SINGAPORE_NOON = new Date('2026-12-19T12:00:00+08:00')
+
 test('converts half-hour pricing to an hourly comparison', () => {
   assert.deepEqual(parseTextRate('$0.60 / 30 mins', 12), {
     amount: 1.2,
@@ -175,7 +177,7 @@ test('parses official SMU rates as custom operator pricing', () => {
   cp.id = 'SMU_ADMINISTRATION'
   cp.source = 'smu' as unknown as Carpark['source']
 
-  assert.equal(getNumericLiveCarRate(cp), 2.9)
+  assert.equal(getNumericLiveCarRate(cp, FIXED_SINGAPORE_NOON), 2.9)
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-1759: $2.90 per hour'))
 })
 
@@ -186,7 +188,7 @@ test('parses official NUS per-minute rates as custom campus pricing', () => {
   cp.id = 'NUS_13'
   cp.source = 'nus' as unknown as Carpark['source']
 
-  assert.equal(getNumericLiveCarRate(cp), 1.284)
+  assert.equal(getNumericLiveCarRate(cp, FIXED_SINGAPORE_NOON), 1.284)
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 8.30am-7.30pm: $0.0214 per minute'))
 })
 
@@ -196,7 +198,7 @@ test('parses official ITE half-hour rates as custom campus pricing', () => {
   cp.source = 'ite'
   cp.weekdaysRate2 = '2231-0659: $0.60 per 30 mins capped at $5 per night'
 
-  assert.equal(getNumericLiveCarRate(cp), 1.2)
+  assert.equal(getNumericLiveCarRate(cp, FIXED_SINGAPORE_NOON), 1.2)
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0700-2230: $0.60 per 30 mins'))
 })
 
@@ -207,7 +209,7 @@ test('parses official SUSS visitor rates as custom campus pricing', () => {
   cp.saturdayRate = cp.weekdaysRate1
   cp.sundayPhRate = cp.weekdaysRate1
 
-  assert.equal(getNumericLiveCarRate(cp), 1.32)
+  assert.equal(getNumericLiveCarRate(cp, FIXED_SINGAPORE_NOON), 1.32)
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-2359: $1.32 per hour'))
 })
 
@@ -225,7 +227,7 @@ test('parses official SIM campus rates as custom operator pricing', () => {
   cp.saturdayRate = cp.weekdaysRate1
   cp.sundayPhRate = 'Sunday 0600-2300: $1.32 per hour (30-min block); Public holidays: closed'
 
-  assert.equal(getNumericLiveCarRate(cp), 1.32)
+  assert.equal(getNumericLiveCarRate(cp, FIXED_SINGAPORE_NOON), 1.32)
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-2300: $1.32 per hour'))
 })
 
