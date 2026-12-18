@@ -17,6 +17,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_rp_page,
     parse_sentosa_page,
     parse_sutd_page,
+    parse_tp_page,
 )
 
 
@@ -124,6 +125,15 @@ CHANGI_AIRPORT_PAGE = """
 </table>
 """
 
+TP_PAGE = """
+<h1>Getting to TP</h1>
+<h2>Parking Charges</h2>
+<table>
+  <tr><td>Motor Vehicles</td><td>$0.02/min</td></tr>
+</table>
+<p>All motorists can park on any available surface parking lots on a first-come-first-served basis.</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -159,6 +169,7 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:560",
             "sgcm:682",
             "yt:ZB5FKfbm-RQ",
+            "gp:ChIJifceZ2o92jERFludLtKdChc",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -276,6 +287,22 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["sunday_ph_rate"], rate)
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["rate_source"], "Changi Airport official parking page")
 
+    def test_tp_parser_maps_the_public_motor_vehicle_rate(self):
+        overrides = parse_tp_page(TP_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["gp:ChIJifceZ2o92jERFludLtKdChc"]["weekdays_rate_1"],
+            "$0.02 per minute",
+        )
+        self.assertEqual(
+            overrides["gp:ChIJifceZ2o92jERFludLtKdChc"]["sunday_ph_rate"],
+            "Not published for Sundays/public holidays",
+        )
+        self.assertEqual(
+            overrides["gp:ChIJifceZ2o92jERFludLtKdChc"]["rate_source"],
+            "Temasek Polytechnic official getting-to-TP page",
+        )
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -288,6 +315,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "rp": RP_PAGE,
                 "sentosa": SENTOSA_PAGE,
                 "changi_airport": CHANGI_AIRPORT_PAGE,
+                "tp": TP_PAGE,
             },
             self.AS_OF,
         )

@@ -23,6 +23,8 @@ class StaticDatasetTests(unittest.TestCase):
             "jtc_carparks.csv",
             "nparks_carparks.csv",
             "smu_carparks.csv",
+            "ite_carparks.csv",
+            "suss_carparks.csv",
             "nus_carparks.csv",
             "parking_kaki_carparks.csv",
             "openstreetmap_carparks.csv",
@@ -60,6 +62,21 @@ class StaticDatasetTests(unittest.TestCase):
             "SMU_YPHSL",
         })
         self.assertTrue(all(row["rate_source"] == "SMU official visitor page" for row in smu_rows))
+
+        with (DATA_DIR / "ite_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            ite_rows = list(csv.DictReader(handle))
+        self.assertEqual(
+            {row["carpark_id"] for row in ite_rows},
+            {"ITE_CENTRAL", "ITE_EAST", "ITE_WEST"},
+        )
+        self.assertTrue(all(row["rate_source"] == "ITE official locate us page" for row in ite_rows))
+        self.assertTrue(any("Free parking" in row["sunday_ph_rate"] for row in ite_rows))
+
+        with (DATA_DIR / "suss_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            suss_rows = list(csv.DictReader(handle))
+        self.assertEqual({row["carpark_id"] for row in suss_rows}, {"SUSS_CLEMENTI"})
+        self.assertEqual(suss_rows[0]["rate_source"], "SUSS official student-resources page")
+        self.assertIn("Public holidays: closed", suss_rows[0]["sunday_ph_rate"])
 
         with (DATA_DIR / "nus_carparks.csv").open(encoding="utf-8", newline="") as handle:
             nus_rows = list(csv.DictReader(handle))

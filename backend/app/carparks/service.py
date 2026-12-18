@@ -22,6 +22,8 @@ from app.data.nus_carpark_lookup import NUS_CARPARK_LOOKUP
 from app.data.openstreetmap_carpark_lookup import OPENSTREETMAP_CARPARK_LOOKUP
 from app.data.parking_kaki_carpark_lookup import PARKING_KAKI_CARPARK_LOOKUP
 from app.data.smu_carpark_lookup import SMU_CARPARK_LOOKUP
+from app.data.ite_carpark_lookup import ITE_CARPARK_LOOKUP
+from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
 from app.data.supplemental_carpark_lookup import SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP
 from app.data.ura_carpark_lookup import URA_CARPARK_LOOKUP
 
@@ -32,11 +34,13 @@ _SOURCE_PRIORITY = {
     "ura": 2,
     "nus": 3,
     "smu": 4,
-    "jtc": 5,
-    "nparks": 6,
-    "parkingkaki": 7,
-    "osm": 8,
-    "supplemental": 9,
+    "ite": 5,
+    "suss": 6,
+    "jtc": 7,
+    "nparks": 8,
+    "parkingkaki": 9,
+    "osm": 10,
+    "supplemental": 11,
 }
 
 
@@ -115,6 +119,8 @@ def build_default_service() -> CarparkService:
             UraSource(URA_CARPARK_LOOKUP, os.getenv("URA_API_KEY") or ""),
             StaticCarparkSource("nus", "NUS_", NUS_CARPARK_LOOKUP),
             StaticCarparkSource("smu", "SMU_", SMU_CARPARK_LOOKUP),
+            StaticCarparkSource("ite", "ITE_", ITE_CARPARK_LOOKUP),
+            StaticCarparkSource("suss", "SUSS_", SUSS_CARPARK_LOOKUP),
             StaticCarparkSource("jtc", "JTC_", JTC_CARPARK_LOOKUP),
             StaticCarparkSource("nparks", "NPARKS_", NPARKS_CARPARK_LOOKUP),
             StaticCarparkSource("parkingkaki", "PK_", PARKING_KAKI_CARPARK_LOOKUP),

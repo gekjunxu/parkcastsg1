@@ -186,6 +186,34 @@ test('parses official NUS per-minute rates as custom campus pricing', () => {
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 8.30am-7.30pm: $0.0214 per minute'))
 })
 
+test('parses official ITE half-hour rates as custom campus pricing', () => {
+  const cp = makeLtaCarpark('0700-2230: $0.60 per 30 mins')
+  cp.id = 'ITE_WEST'
+  cp.source = 'ite'
+  cp.weekdaysRate2 = '2231-0659: $0.60 per 30 mins capped at $5 per night'
+
+  assert.equal(getNumericLiveCarRate(cp), 1.2)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0700-2230: $0.60 per 30 mins'))
+})
+
+test('parses official SUSS visitor rates as custom campus pricing', () => {
+  const cp = makeLtaCarpark('0600-2359: $1.32 per hour (30-min block)')
+  cp.id = 'SUSS_CLEMENTI'
+  cp.source = 'suss'
+  cp.saturdayRate = cp.weekdaysRate1
+  cp.sundayPhRate = cp.weekdaysRate1
+
+  assert.equal(getNumericLiveCarRate(cp), 1.32)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-2359: $1.32 per hour'))
+})
+
+test('keeps SUSS Sunday pricing separate from its public-holiday closure', () => {
+  const rate = 'Public holidays: closed; Sunday 0600-2359: $1.32 per hour (30-min block)'
+
+  assert.deepEqual(parseTextRate(rate, 12, 0), { amount: 1.32, basis: 'hour' })
+  assert.equal(parseTextRate(rate, 12, 5), null)
+})
+
 test('does not apply HDB rates to static URA records without pricing data', () => {
   const cp = makeLtaCarpark('')
   cp.id = 'URA_A0001'

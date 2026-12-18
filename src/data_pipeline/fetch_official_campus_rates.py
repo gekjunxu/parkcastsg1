@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the nine official pages directly and uses today's date as
+refresh downloads the ten official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -37,6 +37,7 @@ NYP_URL = "https://www.nyp.edu.sg/visit"
 RP_URL = "https://www.rp.edu.sg/student/campus/getting-to-rp/"
 SENTOSA_URL = "https://www.sentosa.com.sg/en/getting-to-sentosa/"
 CHANGI_AIRPORT_URL = "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html"
+TP_URL = "https://www.tp.edu.sg/about-tp/getting-to-tp.html"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -50,6 +51,7 @@ NYP_RATE_SOURCE = "NYP official visit page"
 RP_RATE_SOURCE = "Republic Polytechnic official getting-to-RP page"
 SENTOSA_RATE_SOURCE = "Sentosa official getting-to-Sentosa page"
 CHANGI_AIRPORT_RATE_SOURCE = "Changi Airport official parking page"
+TP_RATE_SOURCE = "Temasek Polytechnic official getting-to-TP page"
 
 _PAGE_KEYS = (
     "ntu",
@@ -61,6 +63,7 @@ _PAGE_KEYS = (
     "rp",
     "sentosa",
     "changi_airport",
+    "tp",
 )
 _PAGE_URLS = {
     "ntu": NTU_URL,
@@ -72,6 +75,7 @@ _PAGE_URLS = {
     "rp": RP_URL,
     "sentosa": SENTOSA_URL,
     "changi_airport": CHANGI_AIRPORT_URL,
+    "tp": TP_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -99,6 +103,7 @@ _NYP_ID = "gp:279"
 _RP_ID = "sgcm:642"
 _SENTOSA_IDS = ("sgcm:556", "sgcm:558", "sgcm:560", "sgcm:682")
 _CHANGI_AIRPORT_ID = "yt:ZB5FKfbm-RQ"
+_TP_ID = "gp:ChIJifceZ2o92jERFludLtKdChc"
 
 
 class _PageParser(HTMLParser):
@@ -658,6 +663,35 @@ def parse_changi_airport_page(html: str, as_of: date) -> dict[str, dict[str, Any
     }
 
 
+def parse_tp_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse TP's maintained public motor-vehicle tariff for its existing row."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in ("getting to tp", "parking charges", "all motorists can park"):
+        if marker not in lowered:
+            raise ValueError(f"Temasek Polytechnic page is missing expected marker: {marker}")
+
+    amount = re.search(
+        r"motor\s+vehicles.*?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*min",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if amount is None:
+        raise ValueError("Temasek Polytechnic page is missing the motor-vehicle rate")
+
+    schedule = f"${amount.group(1)} per minute"
+    return {
+        _TP_ID: {
+            "weekdays_rate_1": schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": schedule,
+            "sunday_ph_rate": "Not published for Sundays/public holidays",
+            "rate_source": TP_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -676,6 +710,7 @@ def build_official_campus_rates(
         parse_rp_page(pages["rp"], as_of),
         parse_sentosa_page(pages["sentosa"], as_of),
         parse_changi_airport_page(pages["changi_airport"], as_of),
+        parse_tp_page(pages["tp"], as_of),
     ):
         overlap = set(overrides).intersection(parsed)
         if overlap:

@@ -25,6 +25,8 @@ function hasCustomRateSource(carpark: Carpark): boolean {
     || carpark.source === 'ura'
     || carpark.source === 'nus'
     || carpark.source === 'smu'
+    || carpark.source === 'ite'
+    || carpark.source === 'suss'
     || carpark.source === 'parkingkaki'
     || carpark.source === 'supplemental';
 }

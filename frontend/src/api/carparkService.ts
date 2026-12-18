@@ -1,4 +1,4 @@
-import type { Carpark, AvailabilityLevel, CarparkRateSchedule } from '../app/data/carparks'
+import type { Carpark, CarparkSource, AvailabilityLevel, CarparkRateSchedule } from '../app/data/carparks'
 import { getNumericLiveCarRate } from '../app/utils/pricingEngine'
 import { API_BASE } from '../app/runtime'
 import type { MapViewport } from '../app/utils/mapViewport'
@@ -39,7 +39,7 @@ export interface NearbyCarpark {
   distance: number // metres
   night_parking: boolean | null
   car_park_type: string
-  source: 'hdb' | 'lta' | 'ura' | 'nus' | 'smu' | 'jtc' | 'nparks' | 'parkingkaki' | 'osm' | 'supplemental'
+  source: CarparkSource
   weekdays_rate_1: string | null
   weekdays_rate_2: string | null
   saturday_rate: string | null

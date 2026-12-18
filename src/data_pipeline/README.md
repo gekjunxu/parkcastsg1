@@ -18,8 +18,8 @@ database pipeline.
   endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
   published weekday/Saturday per-minute rate windows.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
-  for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa, and
-  Changi Airport, then overlays rates onto matching Parking Kaki IDs without
+  for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa,
+  Changi Airport, and Temasek Polytechnic, then overlays rates onto matching Parking Kaki IDs without
   creating duplicate locations. It fails closed when a page or stable target
   changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
@@ -39,6 +39,12 @@ database pipeline.
   is not applied early. The checked-in fixture under `fixtures/` is useful when
   SMU's bot protection blocks a maintenance machine; a normal refresh should
   fetch the official page directly.
+- `fetch_ite_carparks.py`: downloads the maintained ITE College Central, East,
+  and West locate-us pages, parses their current visitor tariffs, and writes
+  three campus-level records using the official page map anchors.
+- `fetch_suss_carparks.py`: downloads SUSS's maintained visitor-parking and
+  campus-location pages, parses the Clementi Campus visitor tariff, and writes
+  one campus-level record using the official embedded map anchor.
 - `fetch_parking_kaki_carparks.py`: downloads the public
   [Parking Kaki inventory](https://parkingkaki.com/) and keeps only Singapore
   non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
@@ -107,6 +113,8 @@ python src/data_pipeline/fetch_jtc_carparks.py
 python src/data_pipeline/fetch_nparks_carparks.py
 python src/data_pipeline/fetch_nus_carparks.py
 python src/data_pipeline/fetch_smu_carparks.py
+python src/data_pipeline/fetch_ite_carparks.py
+python src/data_pipeline/fetch_suss_carparks.py
 python src/data_pipeline/fetch_parking_kaki_carparks.py
 python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
@@ -114,7 +122,7 @@ python src/data_pipeline/fetch_openstreetmap_carparks.py
 
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
-existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, Parking Kaki,
+existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, Parking Kaki,
 and OpenStreetMap locations. Run the NUS refresh before the Parking Kaki and
 OpenStreetMap refreshes when all are being regenerated, so official rows
 replace overlapping aggregator/map rows. Static rate-bearing sources also
@@ -138,7 +146,8 @@ location availability-capable.
 
 The official rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,
-NYP, Republic Polytechnic, Sentosa, and Changi Airport locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
+NYP, Republic Polytechnic, Sentosa, Changi Airport, and Temasek Polytechnic
+locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
 publishes a public motor-vehicle rate and a daily lunch-time free period.
@@ -162,6 +171,22 @@ catalogue row; no airport entry fee is mixed into the parking rate. The current
 [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.
+
+Temasek Polytechnic's maintained [getting-to-TP page](https://www.tp.edu.sg/about-tp/getting-to-tp.html)
+publishes a public motor-vehicle rate and confirms that motorists may use
+available surface lots; `fetch_official_campus_rates.py` overlays that rate onto
+the existing TP Parking Kaki record by stable external ID. SUSS's maintained
+[student-resources page](https://www.suss.edu.sg/life-at-suss/onboarding/orientation/student-resources)
+publishes the Clementi visitor tariff, operating hours, public-holiday closure,
+and no-overnight rule. Its [campus-locations page](https://www.suss.edu.sg/about-suss/campus-locations)
+supplies the address and official map anchor used by `fetch_suss_carparks.py`.
+
+ITE's maintained [College Central](https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/),
+[College East](https://www.ite.edu.sg/about-ite/colleges/college-east/locate-us/),
+and [College West](https://www.ite.edu.sg/about-ite/colleges/college-west/locate-us/)
+pages publish visitor rates, free Sunday/public-holiday windows, and overnight
+caps. `fetch_ite_carparks.py` keeps those three official campus records separate
+from the Parking Kaki overlay so they remain independently refreshable.
 
 Run `fetch_official_campus_rates.py` after a Parking Kaki refresh. The parser
 uses the official pages as the maintained source and records the refresh date;

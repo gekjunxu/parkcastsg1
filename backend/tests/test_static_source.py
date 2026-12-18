@@ -5,7 +5,9 @@ import unittest
 from app.carparks.errors import CarparkNotFoundError
 from app.carparks.service import build_default_service
 from app.carparks.sources.static import StaticCarparkSource
+from app.data.ite_carpark_lookup import ITE_CARPARK_LOOKUP
 from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
+from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
 
 
 LOOKUP = {
@@ -87,6 +89,27 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(result.id, f"NPARKS_{raw_id}")
         self.assertEqual(result.source, "nparks")
+
+    async def test_ite_catalogue_keys_are_raw_under_the_prefixed_route(self):
+        raw_id = next(iter(ITE_CARPARK_LOOKUP))
+        source = next(source for source in build_default_service().sources if source.source_name == "ite")
+
+        result = await source.get_by_id(f"ITE_{raw_id}", None, None)
+
+        self.assertEqual(result.id, f"ITE_{raw_id}")
+        self.assertEqual(result.source, "ite")
+        self.assertIn("ITE College", result.name)
+
+    async def test_suss_catalogue_keys_are_raw_under_the_prefixed_route(self):
+        raw_id = next(iter(SUSS_CARPARK_LOOKUP))
+        source = next(source for source in build_default_service().sources if source.source_name == "suss")
+
+        result = await source.get_by_id(f"SUSS_{raw_id}", None, None)
+
+        self.assertEqual(result.id, f"SUSS_{raw_id}")
+        self.assertEqual(result.source, "suss")
+        self.assertEqual(result.name, "SUSS Clementi Campus")
+        self.assertEqual(result.night_parking, False)
 
 
 if __name__ == "__main__":

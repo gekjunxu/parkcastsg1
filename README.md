@@ -7,7 +7,7 @@ rate catalogue and runs without a database or machine-learning service.
 ## What it does
 
 - Searches Singapore destinations and postal codes with OneMap.
-- Shows nearby HDB, LTA DataMall, URA, NUS, SMU, JTC, NParks, Parking Kaki,
+- Shows nearby HDB, LTA DataMall, URA, NUS, SMU, ITE, SUSS, JTC, NParks, Parking Kaki,
   OpenStreetMap, and supplemental carparks.
 - Displays live availability where an upstream source provides it.
 - Calculates current HDB pricing and shows published commercial rates.
@@ -27,6 +27,8 @@ Browser
                 |-- bundled URA capacity catalogue
                 |-- bundled NUS official campus-map catalogue
                 |-- bundled SMU official visitor-page catalogue
+                |-- bundled ITE official college-page catalogue
+                |-- bundled SUSS official campus-page catalogue
                 |-- bundled JTC parking catalogue
                 |-- bundled NParks site-level parking catalogue
                 |-- bundled Parking Kaki private/operator catalogue
@@ -151,6 +153,12 @@ The bundled catalogues live in `backend/app/data/`:
 - `smu_carparks.csv`: the three public SMU carparks and the dated tariff table
   from SMU's official visitor page. Runtime expiry hides the tariff after its
   published validity date or after 60 days without a refresh.
+- `ite_carparks.csv`: ITE College Central, East, and West campus-level records
+  and current visitor tariffs from ITE's official locate-us pages. Runtime
+  expiry hides the tariff after 60 days without a refresh.
+- `suss_carparks.csv`: the SUSS Clementi Campus visitor carpark and current
+  visitor tariff from SUSS's official student-resources and campus-location
+  pages. Runtime expiry hides the tariff after 60 days without a refresh.
 - `parking_kaki_carparks.csv`: Singapore-only private, mall, campus, and
   operator locations from the public Parking Kaki/SG Park Where inventory,
   excluding HDB/LTA/EV-only rows and coordinates already covered by the other
