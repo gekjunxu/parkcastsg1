@@ -90,6 +90,15 @@ nearby points into site-level records and retains the point count as indicative
 capacity. The matching [NParks Car Park Lots dataset](https://data.gov.sg/datasets/d_d5594e4c43e838380155f05f53f58567/view)
 is useful for source review but is not shipped as thousands of raw map markers.
 
+DataHive's [Electronic Parking System (EPS) Carpark Records](https://docs-stg.external.datahive.gov.sg/faq/datasets/eps-carpark)
+is another maintained daily source for public HDB, URA, SDC, JTC, and NParks
+carparks; it includes operator, carpark code/name, and parking-charge records.
+It is not a public unauthenticated inventory endpoint: access requires an
+approved DataHive request and is provided through [download or API methods](https://docs-stg.external.datahive.gov.sg/documentation/data-requests/access-data).
+The records also do not replace the coordinate-bearing agency catalogues, so
+this source is documented as a future rate/cross-check input rather than
+scraped or bundled without an approved export.
+
 Refresh both catalogues from the repository root:
 
 ```sh
@@ -144,9 +153,10 @@ rule for the existing Nanyang Polytechnic row. Republic Polytechnic's [getting-t
 publishes the public $1.20/hour rate and day/night sessions for its existing
 row. Sentosa's [getting-to-Sentosa page](https://www.sentosa.com.sg/en/getting-to-sentosa/)
 publishes the shared visitor tariff for Beach Station, Imbiah, Tanjong, Palawan,
-and Sentosa Cove Village; four of those sites have stable existing catalogue
-rows, while Beach Station remains unadded. The separate island-admission fee is
-not included in the carpark rate. Changi Airport's [official parking page](https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html)
+and Sentosa Cove Village; four of those sites have stable existing Parking Kaki
+rows. Beach Station is already represented separately as the maintained OSM
+`Beach Carpark` row, but has no Parking Kaki external ID for this rate overlay.
+The separate island-admission fee is not included in the carpark rate. Changi Airport's [official parking page](https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html)
 publishes the T1/Jewel general and short-term rate bands for the existing
 catalogue row; no airport entry fee is mixed into the parking rate. The current
 [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
