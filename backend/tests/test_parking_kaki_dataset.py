@@ -102,6 +102,22 @@ class ParkingKakiDatasetTests(unittest.TestCase):
         self.assertEqual(rows[0]["weekdays_rate_1"], "$3.00/hr")
         self.assertNotIn("$18 max", rows[0]["weekdays_rate_1"])
 
+    def test_excludes_known_closed_sites_after_their_published_closure_dates(self):
+        rows = build_parking_kaki_rows(
+            [
+                record(id="sgcm:jcube", name="JCube"),
+                record(
+                    id="sgcm:stc",
+                    name="Singapore Turf Club (STC)",
+                    address="Turf Club Avenue, Singapore",
+                ),
+                record(id="sgcm:open", name="Open Site", lat=1.31, lng=103.86),
+            ],
+            today=date(2026, 12, 18),
+        )
+
+        self.assertEqual([row["name"] for row in rows], ["Open Site"])
+
 
 if __name__ == "__main__":
     unittest.main()

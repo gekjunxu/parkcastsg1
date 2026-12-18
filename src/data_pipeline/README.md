@@ -211,7 +211,11 @@ campus, and operator sites, but its rates remain advisory and should be
 checked against on-site signage. It does expose a separate live endpoint, but
 this release intentionally imports its inventory as static records: the live
 feed covers only a subset of the catalogue and does not make every private
-location availability-capable.
+location availability-capable. The [public Parking Kaki/SG Park Where feed](https://sgparkwhere-ingest.bluepills91.workers.dev/carparks)
+was refreshed on 2026-12-18; the Singapore-only catalogue now contains 778
+records. The importer keeps `rate_source` and `rate_as_of` when the feed
+publishes a dated tariff, leaves rates unknown otherwise, and filters known
+closed sites instead of resurrecting them from an older aggregator snapshot.
 
 The official rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,

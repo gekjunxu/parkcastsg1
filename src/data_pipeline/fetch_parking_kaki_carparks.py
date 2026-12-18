@@ -40,6 +40,15 @@ _METRES_PER_DEGREE = 111_320.0
 _EXCLUDED_SOURCES = frozenset({"hdb", "lta", "ev", "cl"})
 _EXCLUDED_AGENCIES = frozenset({"hdb", "lta", "ura", "jtc", "nparks"})
 
+# The public aggregator can retain a location after the operator has announced
+# a closure.  Keep those records out of the location catalogue once the
+# published closure date has passed.  The dates are deliberately explicit so
+# a future refresh cannot silently resurrect a closed carpark.
+_KNOWN_CLOSURES = (
+    ("jcube", date(2023, 8, 7)),
+    ("singapore turf club", date(2026, 9, 1)),
+)
+
 
 def _distance_metres(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
     mean_lat = math.radians((lat1 + lat2) / 2)
@@ -156,6 +165,14 @@ def _fresh_rate_date(record: Mapping[str, Any], today: date, max_age_days: int) 
     return rate_date
 
 
+def _is_closed(name: str, refresh_date: date) -> bool:
+    normalized = re.sub(r"[^a-z0-9]+", " ", name.lower()).strip()
+    return any(
+        marker in normalized and refresh_date >= closure_date
+        for marker, closure_date in _KNOWN_CLOSURES
+    )
+
+
 def _rate_fields(
     record: Mapping[str, Any],
     today: date,
@@ -231,6 +248,8 @@ def build_parking_kaki_rows(
         name = _as_text(record.get("name"))
         address = _as_text(record.get("address")) or name
         if not name or not address:
+            continue
+        if _is_closed(name, refresh_date):
             continue
         try:
             lat, lng = float(record["lat"]), float(record["lng"])
