@@ -39,6 +39,10 @@ function hasCustomRateSource(carpark: Carpark): boolean {
 const DOWNTOWN_EAST_PRICING_NOTE =
   "Note: School holidays use the Fri–Sun tariff, but the app doesn't detect school-holiday dates automatically. The 9pm–5am free-parking offer applies only to Begonia Open Air Carpark.";
 
+function toSingaporeWallClock(now: Date): Date {
+  return new Date(now.toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
+}
+
 function isDowntownEast(carpark: Carpark): boolean {
   return carpark.name.trim().toLowerCase() === 'downtown east';
 }
@@ -469,13 +473,13 @@ export function getTargetTextRate(carpark: Carpark, day: number, now: Date): str
 /**
  * Calculates current real-time prices for map UI.
  */
-export function calculateLiveRates(carpark: Carpark): LivePrices {
+export function calculateLiveRates(carpark: Carpark, now = new Date()): LivePrices {
   // Always use SGT
-  const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
-  const hour = now.getHours();
-  const day = now.getDay();
+  const singaporeNow = toSingaporeWallClock(now);
+  const hour = singaporeNow.getHours();
+  const day = singaporeNow.getDay();
 
-  if (!isShortTermParkingAvailable(carpark.shortTermParking, now)) {
+  if (!isShortTermParkingAvailable(carpark.shortTermParking, singaporeNow)) {
     return {
       car: 'No Short-Term Parking',
       motorcycle: 'No Short-Term Parking',
@@ -483,7 +487,7 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
     };
   }
 
-  const isFree = checkIsFreeParkingActive(carpark.freeParking, now);
+  const isFree = checkIsFreeParkingActive(carpark.freeParking, singaporeNow);
 
   if (isFree) {
     return {
@@ -503,8 +507,8 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
 
   // --- NON-HDB CUSTOM PARSABLE RATES ---
   if (hasCustomRateSource(carpark)) {
-    const rateText = getTargetTextRate(carpark, day, now);
-    const parsed = parseTextRate(rateText, hour, day, now.getMinutes());
+    const rateText = getTargetTextRate(carpark, day, singaporeNow);
+    const parsed = parseTextRate(rateText, hour, day, singaporeNow.getMinutes());
 
     if (parsed !== null) {
         if (parsed.basis === 'free') {
@@ -587,14 +591,14 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
  * Extracts a numeric value from the live car rate for sorting purposes.
  * Returns Infinity when no comparable rate is known so unknown prices sort last.
  */
-export function getNumericLiveCarRate(carpark: Carpark): number {
+export function getNumericLiveCarRate(carpark: Carpark, now = new Date()): number {
   if (hasCustomRateSource(carpark)) {
-    const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
+    const singaporeNow = toSingaporeWallClock(now);
     const parsed = parseTextRate(
-      getTargetTextRate(carpark, now.getDay(), now),
-      now.getHours(),
-      now.getDay(),
-      now.getMinutes(),
+      getTargetTextRate(carpark, singaporeNow.getDay(), singaporeNow),
+      singaporeNow.getHours(),
+      singaporeNow.getDay(),
+      singaporeNow.getMinutes(),
     );
     if (!parsed || parsed.basis === 'unknown') return Number.POSITIVE_INFINITY;
     if (parsed.basis === 'entry') return Number.POSITIVE_INFINITY;
@@ -605,7 +609,7 @@ export function getNumericLiveCarRate(carpark: Carpark): number {
     return Number.POSITIVE_INFINITY;
   }
 
-  const live = calculateLiveRates(carpark);
+  const live = calculateLiveRates(carpark, now);
   const str = live.car;
   if (str.includes('Free')) return 0;
   if (str.includes('No Short-Term')) return Number.POSITIVE_INFINITY;
