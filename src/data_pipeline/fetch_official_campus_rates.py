@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the three official pages directly and uses today's date as
+refresh downloads the five official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -31,6 +31,8 @@ from typing import Any
 NTU_URL = "https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information"
 SUTD_URL = "https://www.sutd.edu.sg/contact-us/directions-to-sutd/"
 LASALLE_URL = "https://www.lasalle.edu.sg/campuses/mcnally-campus/"
+NIE_URL = "https://www.ntu.edu.sg/nie/about-us/campus-facilities/car-parks"
+NAFA_URL = "https://www.nafa.edu.sg/campus-facilities"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -38,9 +40,17 @@ OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv
 NTU_RATE_SOURCE = "NTU official car park information"
 SUTD_RATE_SOURCE = "SUTD official directions and parking charges"
 LASALLE_RATE_SOURCE = "LASALLE official McNally Campus page"
+NIE_RATE_SOURCE = "NIE official car parks page"
+NAFA_RATE_SOURCE = "NAFA official campus facilities page"
 
-_PAGE_KEYS = ("ntu", "sutd", "lasalle")
-_PAGE_URLS = {"ntu": NTU_URL, "sutd": SUTD_URL, "lasalle": LASALLE_URL}
+_PAGE_KEYS = ("ntu", "sutd", "lasalle", "nie", "nafa")
+_PAGE_URLS = {
+    "ntu": NTU_URL,
+    "sutd": SUTD_URL,
+    "lasalle": LASALLE_URL,
+    "nie": NIE_URL,
+    "nafa": NAFA_URL,
+}
 _RATE_FIELDS = (
     "weekdays_rate_1",
     "weekdays_rate_2",
@@ -60,6 +70,9 @@ _NTU_ZONE_IDS = {
 _SUTD_ID = "sgcm:1006"
 _LASALLE_ID = "sgcm:646"
 _NTU_ONE_NORTH_ID = "sgcm:1232"
+_NIE_ZONE1_IDS = ("gp:43",)
+_NIE_ZONE2_IDS = ("gp:44", "gp:45", "gp:47")
+_NAFA_ID = "mot:nanyang-academy-of-fine-arts-nafa"
 
 
 class _PageParser(HTMLParser):
@@ -302,6 +315,107 @@ def parse_lasalle_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
     }
 
 
+def _find_row_with_marker(rows: list[list[str]], marker: str) -> str:
+    for row in rows:
+        joined = " ".join(row)
+        if re.search(marker, joined, flags=re.IGNORECASE):
+            return joined
+    raise ValueError(f"official campus page is missing the expected tariff row: {marker}")
+
+
+def _minute_rates(value: str) -> list[str]:
+    return re.findall(
+        r"\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+min(?:ute)?\b",
+        value,
+        flags=re.IGNORECASE,
+    )
+
+
+def _nie_schedule(day_rate: str, night_rate: str, cap: str | None) -> dict[str, str | None]:
+    suffix = f" capped at ${cap}" if cap else ""
+    return {
+        "weekdays_rate_1": f"Mon-Sat 0700-2229: ${day_rate} per minute",
+        "weekdays_rate_2": (
+            f"Mon-Fri 2230-0659: ${night_rate} per minute{suffix}; "
+            f"Sat 2230-2359: ${night_rate} per minute{suffix}"
+        ),
+        "saturday_rate": None,
+        "sunday_ph_rate": "0000-2359: Free parking",
+    }
+
+
+def parse_nie_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse NIE's visitor rates for the existing Parking Kaki carparks."""
+    plain_text, rows = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in ("there are 6 car parks", "parking charges", "free only on sundays"):
+        if marker not in lowered:
+            raise ValueError(f"NIE page is missing expected marker: {marker}")
+
+    zone1_row = _find_row_with_marker(rows, r"\bcar\s*park\s*1\b")
+    zone2_row = _find_row_with_marker(rows, r"\bcar\s*park\s*2\b")
+    zone1_rates = _minute_rates(zone1_row)
+    zone2_rates = _minute_rates(zone2_row)
+    if len(zone1_rates) < 2 or len(zone2_rates) < 2:
+        raise ValueError("NIE page is missing day/night per-minute rates")
+    zone1 = {
+        **_nie_schedule(zone1_rates[0], zone1_rates[1], None),
+        "rate_source": NIE_RATE_SOURCE,
+        "rate_as_of": as_of.isoformat(),
+    }
+    cap = re.search(r"cap(?:ped)?\s+at\s+\$\s*([0-9]+(?:\.[0-9]+)?)", zone2_row, flags=re.IGNORECASE)
+    zone2 = {
+        **_nie_schedule(zone2_rates[0], zone2_rates[1], cap.group(1) if cap else None),
+        "rate_source": NIE_RATE_SOURCE,
+        "rate_as_of": as_of.isoformat(),
+    }
+    return {
+        **{external_id: zone1 for external_id in _NIE_ZONE1_IDS},
+        **{external_id: zone2 for external_id in _NIE_ZONE2_IDS},
+    }
+
+
+def parse_nafa_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse NAFA's daily car tariff for its existing campus row."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    if "car parking rates" not in lowered or "monday to sunday" not in lowered:
+        raise ValueError("NAFA page is missing the daily car-parking tariff markers")
+    minute_rates = re.findall(
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+minute",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    entry = re.search(
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+entry",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    cap = re.search(
+        r"capped\s+at\s+s?\$\s*([0-9]+(?:\.[0-9]+)?)",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if len(minute_rates) < 2 or entry is None:
+        raise ValueError("NAFA page is missing one of the published car tariff bands")
+    cap_suffix = f" capped at ${cap.group(1)}" if cap else ""
+    schedule = (
+        f"0700-1659: ${minute_rates[0]} per minute; "
+        f"1700-2159: ${minute_rates[1]} per minute{cap_suffix}; "
+        f"2200-0659: ${entry.group(1)} per entry"
+    )
+    return {
+        _NAFA_ID: {
+            "weekdays_rate_1": schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": schedule,
+            "sunday_ph_rate": schedule,
+            "rate_source": NAFA_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -314,6 +428,8 @@ def build_official_campus_rates(
         parse_ntu_page(pages["ntu"], as_of),
         parse_sutd_page(pages["sutd"], as_of),
         parse_lasalle_page(pages["lasalle"], as_of),
+        parse_nie_page(pages["nie"], as_of),
+        parse_nafa_page(pages["nafa"], as_of),
     ):
         overlap = set(overrides).intersection(parsed)
         if overlap:

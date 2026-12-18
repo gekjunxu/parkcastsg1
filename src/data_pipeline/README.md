@@ -127,13 +127,17 @@ feed covers only a subset of the catalogue and does not make every private
 location availability-capable.
 
 The official campus rate overlay is deliberately rate-only: the current
-Parking Kaki feed already contains the matching NTU, SUTD, and LASALLE
-locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
+Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, and
+NAFA locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
 publishes a public motor-vehicle rate and a daily lunch-time free period.
 LASALLE's [McNally Campus page](https://www.lasalle.edu.sg/campuses/mcnally-campus/)
-publishes three car tariff bands. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
+publishes three car tariff bands. NIE's [car parks page](https://www.ntu.edu.sg/nie/about-us/campus-facilities/car-parks)
+publishes public rates for its visitor carparks; the current catalogue has
+four of the six named sites, while the two without stable coordinates remain
+unadded. NAFA's [campus facilities page](https://www.nafa.edu.sg/campus-facilities)
+publishes a daily tariff for the existing NAFA row. The current [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.
 

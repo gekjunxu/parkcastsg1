@@ -9,6 +9,8 @@ from src.data_pipeline.fetch_official_campus_rates import (
     apply_official_campus_rates,
     build_official_campus_rates,
     parse_lasalle_page,
+    parse_nafa_page,
+    parse_nie_page,
     parse_ntu_page,
     parse_sutd_page,
 )
@@ -54,6 +56,27 @@ LASALLE_PAGE = """
 <p>11:00pm–7:00am: $1.50 for first 1/2 hr, $0.05 per subsequent minute</p>
 """
 
+NIE_PAGE = """
+<h1>Car Parks</h1>
+<p>There are 6 car parks on campus which are open to staff, students and visitors.</p>
+<p>Parking is free only on Sundays and public holidays.</p>
+<p>Parking Charges (w.e.f 1 January 2026)</p>
+<table>
+  <tr><th>Car park</th><th>Mon-Sat</th><th>Night</th></tr>
+  <tr><td>Car Park 1</td><td>$0.0408 per min $2.448 per hr</td><td>$0.0204 per min $1.224 per hr</td></tr>
+  <tr><td>Car Park 2 Car Park 3 NIE Carpark 4 Car Park 5 Car Park 7</td><td>$0.020 per min $1.20 per hr</td><td>$0.010 per min $0.60 per hr (Cap at $5)</td></tr>
+</table>
+"""
+
+NAFA_PAGE = """
+<h1>Campus Facilities</h1>
+<p>Car Parking Rates</p>
+<p>Monday to Sunday including Public Holidays</p>
+<p>Time: 7am to 4.59pm Rate: S$0.042 per minute</p>
+<p>Time: 5pm to 9.59pm Rate: S$0.04 per minute (Capped at S$4.80)</p>
+<p>Time: 10pm to 6.59am (next day) Rate: S$2.40 per entry</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -77,6 +100,11 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:1232",
             "sgcm:1006",
             "sgcm:646",
+            "gp:43",
+            "gp:44",
+            "gp:45",
+            "gp:47",
+            "mot:nanyang-academy-of-fine-arts-nafa",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -124,9 +152,36 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertIn("2300-0700: $1.50 first 30 mins, then $0.05 per minute", schedule)
         self.assertEqual(overrides["sgcm:646"]["sunday_ph_rate"], schedule)
 
+    def test_nie_parser_maps_public_rates_to_existing_carparks(self):
+        overrides = parse_nie_page(NIE_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["gp:43"]["weekdays_rate_1"],
+            "Mon-Sat 0700-2229: $0.0408 per minute",
+        )
+        self.assertIn("Sat 2230-2359", overrides["gp:43"]["weekdays_rate_2"])
+        self.assertIn("capped at $5", overrides["gp:44"]["weekdays_rate_2"])
+        self.assertEqual(overrides["gp:47"]["sunday_ph_rate"], "0000-2359: Free parking")
+        self.assertNotIn("gp:46", overrides)
+
+    def test_nafa_parser_maps_daily_rate_bands(self):
+        overrides = parse_nafa_page(NAFA_PAGE, self.AS_OF)
+        schedule = overrides["mot:nanyang-academy-of-fine-arts-nafa"]["weekdays_rate_1"]
+
+        self.assertIn("0700-1659: $0.042 per minute", schedule)
+        self.assertIn("1700-2159: $0.04 per minute capped at $4.80", schedule)
+        self.assertIn("2200-0659: $2.40 per entry", schedule)
+        self.assertEqual(overrides["mot:nanyang-academy-of-fine-arts-nafa"]["sunday_ph_rate"], schedule)
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
-            {"ntu": NTU_PAGE, "sutd": SUTD_PAGE, "lasalle": LASALLE_PAGE},
+            {
+                "ntu": NTU_PAGE,
+                "sutd": SUTD_PAGE,
+                "lasalle": LASALLE_PAGE,
+                "nie": NIE_PAGE,
+                "nafa": NAFA_PAGE,
+            },
             self.AS_OF,
         )
         rows = [
