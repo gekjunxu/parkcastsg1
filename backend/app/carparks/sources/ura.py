@@ -16,6 +16,8 @@ from app.carparks.ura_rates import parse_ura_rate_schedules, project_ura_car_rat
 URA_ID_PREFIX = "URA_"
 URA_TOKEN_URL = "https://eservice.ura.gov.sg/uraDataService/insertNewToken/v1"
 URA_AVAILABILITY_URL = "https://eservice.ura.gov.sg/uraDataService/invokeUraDS/v1"
+URA_RATE_SOURCE = "URA Car Park Details API"
+URA_RATE_SOURCE_URL = "https://eservice.ura.gov.sg/maps/api/"
 _SINGAPORE_TZ = timezone(timedelta(hours=8))
 logger = logging.getLogger(__name__)
 
@@ -216,6 +218,15 @@ class UraSource:
         available_lots = live_available if live_available is not None else 0
         schedules = list(rate_schedules.get(raw_id, [])) if rate_schedules is not None else []
         projected_rates = project_ura_car_rates(schedules)
+        has_current_car_rates = any(
+            projected_rates.get(field)
+            for field in (
+                "weekdays_rate_1",
+                "weekdays_rate_2",
+                "saturday_rate",
+                "sunday_ph_rate",
+            )
+        )
         return CarparkAvailability(
             id=carpark_id,
             name=info["name"],
@@ -237,6 +248,13 @@ class UraSource:
             source=self.source_name,
             rate_schedules=schedules,
             **projected_rates,
+            rate_source=(URA_RATE_SOURCE if has_current_car_rates else None),
+            rate_source_url=(URA_RATE_SOURCE_URL if has_current_car_rates else None),
+            rate_as_of=(
+                self._rate_schedules_date.isoformat()
+                if has_current_car_rates and self._rate_schedules_date is not None
+                else None
+            ),
             availability_timestamp=timestamp if has_live_availability else None,
         )
 

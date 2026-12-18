@@ -114,7 +114,11 @@ It intentionally does not copy text from `CarparkRates.csv`, so adding URA
 locations cannot silently attach an old rate. URA also provides a live
 `Car_Park_Availability` API, which requires a URA access key and daily token.
 When `URA_API_KEY` is configured, the runtime adapter uses that feed; otherwise
-the application exposes these records with unknown availability.
+the application exposes these records with unknown availability. The same
+daily token is used for URA's `Car_Park_Details` service; when it returns a
+car-rate schedule, the UI labels it `URA Car Park Details API`, records the
+fetch date, and links back to the URA API documentation. No URA rate text is
+copied into the static catalogue.
 
 ## Maintained supplemental sources
 

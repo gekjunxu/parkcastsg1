@@ -185,6 +185,9 @@ class UraSourceTests(unittest.IsolatedAsyncioTestCase):
             result.weekdays_rate_1,
             "07.00 AM-08.30 AM: $0.60 per 30 mins",
         )
+        self.assertEqual(result.rate_source, "URA Car Park Details API")
+        self.assertEqual(result.rate_source_url, "https://eservice.ura.gov.sg/maps/api/")
+        self.assertEqual(result.rate_as_of, "2026-12-18")
         self.assertIsNone(result.weekdays_rate_2)
         self.assertEqual(detail.weekdays_rate_1, result.weekdays_rate_1)
 
