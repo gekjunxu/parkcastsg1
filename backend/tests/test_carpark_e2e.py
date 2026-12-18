@@ -56,6 +56,8 @@ class CarparkEndToEndTests(unittest.TestCase):
             "PK_SGCM_1186": ("321 Clementi official location page", "$1.50"),
             "PK_SGCM_984": ("Wisteria Mall official getting-here page", "$1.40"),
             "PK_YT_KLUBT31FZWI": ("Rochester Mall official getting-here page", "$1.70"),
+            "PK_SGCM_815": ("YewTee Point official getting-here page", "$1.53"),
+            "PK_SGCM_855": ("Alexandra Retail Centre official getting-to-ARC page", "$2.50"),
         }
 
         with TestClient(app) as client:

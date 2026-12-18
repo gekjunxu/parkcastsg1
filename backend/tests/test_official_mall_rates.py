@@ -18,6 +18,8 @@ try:
         THREE_TWO_ONE_CLEMENTI_ID,
         WISTERIA_MALL_ID,
         ROCHESTER_MALL_ID,
+        YEWTEE_POINT_ID,
+        ALEXANDRA_RETAIL_CENTRE_ID,
         WATERWAY_POINT_ID,
         WOODLEIGH_MALL_ID,
         apply_official_mall_rates,
@@ -32,6 +34,8 @@ try:
         parse_three_two_one_clementi_page,
         parse_wisteria_mall_page,
         parse_rochester_mall_page,
+        parse_yewtee_point_page,
+        parse_alexandra_retail_centre_page,
         parse_seletar_mall_page,
         parse_waterway_point_page,
         parse_woodleigh_mall_page,
@@ -249,6 +253,35 @@ ROCHESTER_MALL_PAGE = """
 <p>Same as weekdays</p>
 """
 
+YEWTEE_POINT_PAGE = """
+<h1>Getting Here - YewTee Point</h1>
+<h2>PARKING RATES</h2>
+<p>EPS Parking, hourly parking (inclusive of GST)</p>
+<p>Mon to Fri:</p>
+<p>First Hour - $1.53</p>
+<p>Subsequent 1/2 Hour part thereof: $0.98</p>
+<p>Sat/Sun &amp; PH:</p>
+<p>First Hour - $1.61</p>
+<p>Subsequent 1/2 Hour part thereof: $0.98</p>
+<p>Grace Period: 10-mins</p>
+<h2>CARPARK OPERATIONAL HOURS</h2>
+<p>Daily: 24 hours</p>
+"""
+
+ALEXANDRA_RETAIL_CENTRE_PAGE = """
+<h1>Getting to ARC</h1>
+<h2>Alexandra Retail Centre</h2>
+<h3>Parking Rates</h3>
+<p>Monday to Friday | 7:00am to 6:30pm $2.50 per hour or part thereof</p>
+<p>6:30pm to 10:00pm Free parking</p>
+<p>10:00pm to 7:00am $2.70 per hour or part thereof</p>
+<p>Saturday / Sunday / Public Holidays | 7:00am to 10:00pm Free parking</p>
+<p>10:00pm to 7:00am $2.70 per hour or part thereof</p>
+<p>Daily (Drop Off &amp; Pick up at ARC/mTower) | First 10 mins - No Charges
+Subsequent 15 mins - $1.50 per 15 mins or part thereof</p>
+<p>Rates apply with effect from 1 Jan 2026. All charges are inclusive of prevailing GST.</p>
+"""
+
 
 class OfficialMallRateTests(unittest.TestCase):
     def setUp(self):
@@ -354,6 +387,27 @@ class OfficialMallRateTests(unittest.TestCase):
         )
         self.assertEqual(rochester["saturday_rate"], rochester["weekdays_rate_1"])
 
+        yewtee = parse_yewtee_point_page(YEWTEE_POINT_PAGE, AS_OF)[YEWTEE_POINT_ID]
+        self.assertEqual(
+            yewtee["weekdays_rate_1"],
+            "Mon-Fri: $1.53 first hour; $0.98 per 30 minutes; 10-min grace; rates incl. GST",
+        )
+        self.assertEqual(
+            yewtee["sunday_ph_rate"],
+            "Sat/Sun/PH: $1.61 first hour; $0.98 per 30 minutes; 10-min grace; rates incl. GST",
+        )
+
+        arc = parse_alexandra_retail_centre_page(
+            ALEXANDRA_RETAIL_CENTRE_PAGE, AS_OF
+        )[ALEXANDRA_RETAIL_CENTRE_ID]
+        self.assertEqual(
+            arc["weekdays_rate_1"],
+            "Mon-Fri 0700-1830: $2.50 per hour; 1830-2200: free; 2200-0700: "
+            "$2.70 per hour; drop-off first 10 mins free then $1.50 per 15 minutes; "
+            "rates incl. GST; effective 2026-01-01",
+        )
+        self.assertIn("0700-2200: free", arc["saturday_rate"])
+
     def test_waterway_parser_reads_official_client_rendered_rate_metadata(self):
         waterway = parse_waterway_point_page(WATERWAY_POINT_METADATA_PAGE, AS_OF)[WATERWAY_POINT_ID]
 
@@ -379,6 +433,8 @@ class OfficialMallRateTests(unittest.TestCase):
                 "three_two_one_clementi": THREE_TWO_ONE_CLEMENTI_PAGE,
                 "wisteria_mall": WISTERIA_MALL_PAGE,
                 "rochester_mall": ROCHESTER_MALL_PAGE,
+                "yewtee_point": YEWTEE_POINT_PAGE,
+                "alexandra_retail_centre": ALEXANDRA_RETAIL_CENTRE_PAGE,
             },
             AS_OF,
         )
@@ -398,6 +454,8 @@ class OfficialMallRateTests(unittest.TestCase):
                 THREE_TWO_ONE_CLEMENTI_ID,
                 WISTERIA_MALL_ID,
                 ROCHESTER_MALL_ID,
+                YEWTEE_POINT_ID,
+                ALEXANDRA_RETAIL_CENTRE_ID,
             },
         )
         self.assertTrue(all(values["rate_source_url"].startswith("https://") for values in overrides.values()))
@@ -438,6 +496,8 @@ class OfficialMallRateTests(unittest.TestCase):
             THREE_TWO_ONE_CLEMENTI_ID,
             WISTERIA_MALL_ID,
             ROCHESTER_MALL_ID,
+            YEWTEE_POINT_ID,
+            ALEXANDRA_RETAIL_CENTRE_ID,
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -461,6 +521,14 @@ class OfficialMallRateTests(unittest.TestCase):
         self.assertEqual(
             rows[ROCHESTER_MALL_ID]["rate_source_url"],
             "https://www.rochestermall.com.sg/getting-here/",
+        )
+        self.assertEqual(
+            rows[YEWTEE_POINT_ID]["rate_source_url"],
+            "https://yewteepoint.com.sg/getting/",
+        )
+        self.assertEqual(
+            rows[ALEXANDRA_RETAIL_CENTRE_ID]["rate_source_url"],
+            "https://www.arc4u.com.sg/getting-to-arc/",
         )
 
 

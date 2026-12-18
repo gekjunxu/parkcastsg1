@@ -39,6 +39,8 @@ CLEMENTI_MALL_URL = "https://theclementimall.com/visit-us/"
 THREE_TWO_ONE_CLEMENTI_URL = "https://321clementi.com.sg/mobile/location.aspx"
 WISTERIA_MALL_URL = "https://www.wisteriamall.com.sg/getting-here/"
 ROCHESTER_MALL_URL = "https://www.rochestermall.com.sg/getting-here/"
+YEWTEE_POINT_URL = "https://yewteepoint.com.sg/getting/"
+ALEXANDRA_RETAIL_CENTRE_URL = "https://www.arc4u.com.sg/getting-to-arc/"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PARKING_KAKI_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -56,6 +58,8 @@ CLEMENTI_MALL_RATE_SOURCE = "The Clementi Mall official visit page"
 THREE_TWO_ONE_CLEMENTI_RATE_SOURCE = "321 Clementi official location page"
 WISTERIA_MALL_RATE_SOURCE = "Wisteria Mall official getting-here page"
 ROCHESTER_MALL_RATE_SOURCE = "Rochester Mall official getting-here page"
+YEWTEE_POINT_RATE_SOURCE = "YewTee Point official getting-here page"
+ALEXANDRA_RETAIL_CENTRE_RATE_SOURCE = "Alexandra Retail Centre official getting-to-ARC page"
 
 _PAGE_KEYS = (
     "plq",
@@ -71,6 +75,8 @@ _PAGE_KEYS = (
     "three_two_one_clementi",
     "wisteria_mall",
     "rochester_mall",
+    "yewtee_point",
+    "alexandra_retail_centre",
 )
 _PAGE_URLS = {
     "plq": PLQ_URL,
@@ -86,6 +92,8 @@ _PAGE_URLS = {
     "three_two_one_clementi": THREE_TWO_ONE_CLEMENTI_URL,
     "wisteria_mall": WISTERIA_MALL_URL,
     "rochester_mall": ROCHESTER_MALL_URL,
+    "yewtee_point": YEWTEE_POINT_URL,
+    "alexandra_retail_centre": ALEXANDRA_RETAIL_CENTRE_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -112,6 +120,8 @@ CLEMENTI_MALL_ID = "sgcm:728"
 THREE_TWO_ONE_CLEMENTI_ID = "sgcm:1186"
 WISTERIA_MALL_ID = "sgcm:984"
 ROCHESTER_MALL_ID = "yt:kluBt31fzwI"
+YEWTEE_POINT_ID = "sgcm:815"
+ALEXANDRA_RETAIL_CENTRE_ID = "sgcm:855"
 
 
 class _TextParser(HTMLParser):
@@ -653,6 +663,107 @@ def parse_rochester_mall_page(html: str, as_of: date) -> dict[str, dict[str, Any
     }
 
 
+def parse_yewtee_point_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    text = _plain_text(html)
+    _require_markers(
+        text,
+        "YewTee Point",
+        (
+            "parking rates",
+            "eps parking",
+            "mon to fri",
+            "sat/sun & ph",
+            "grace period",
+            "carpark operational hours",
+            "daily: 24 hours",
+        ),
+    )
+    weekday = _amounts(_section(text, "mon to fri", "sat/sun & ph"), 2, "YewTee Point")
+    weekend = _amounts(_section(text, "sat/sun & ph", "grace period"), 2, "YewTee Point")
+    weekday_schedule = (
+        f"Mon-Fri: ${weekday[0]} first hour; ${weekday[1]} per 30 minutes; "
+        "10-min grace; rates incl. GST"
+    )
+    weekend_schedule = (
+        f"Sat/Sun/PH: ${weekend[0]} first hour; ${weekend[1]} per 30 minutes; "
+        "10-min grace; rates incl. GST"
+    )
+    return {
+        YEWTEE_POINT_ID: _rate_values(
+            weekdays_rate_1=weekday_schedule,
+            weekdays_rate_2=None,
+            saturday_rate=weekend_schedule,
+            sunday_ph_rate=weekend_schedule,
+            rate_source=YEWTEE_POINT_RATE_SOURCE,
+            rate_source_url=YEWTEE_POINT_URL,
+            as_of=as_of,
+        )
+    }
+
+
+def parse_alexandra_retail_centre_page(
+    html: str, as_of: date
+) -> dict[str, dict[str, Any]]:
+    text = _plain_text(html)
+    _require_markers(
+        text,
+        "Alexandra Retail Centre",
+        (
+            "alexandra retail centre",
+            "parking rates",
+            "monday to friday",
+            "saturday / sunday / public holidays",
+            "daily (drop off & pick up at arc/mtower)",
+            "rates apply with effect from 1 jan 2026",
+            "inclusive of prevailing gst",
+        ),
+    )
+    weekday = _amounts(
+        _section(text, "monday to friday", "saturday / sunday / public holidays"),
+        2,
+        "Alexandra Retail Centre",
+    )
+    weekend = _amounts(
+        _section(
+            text,
+            "saturday / sunday / public holidays",
+            "daily (drop off & pick up at arc/mtower)",
+        ),
+        1,
+        "Alexandra Retail Centre",
+    )
+    drop_off = _amounts(
+        _section(
+            text,
+            "daily (drop off & pick up at arc/mtower)",
+            "rates apply with effect from 1 jan 2026",
+        ),
+        1,
+        "Alexandra Retail Centre",
+    )
+    drop_off_text = f"drop-off first 10 mins free then ${drop_off[0]} per 15 minutes"
+    weekday_schedule = (
+        f"Mon-Fri 0700-1830: ${weekday[0]} per hour; 1830-2200: free; "
+        f"2200-0700: ${weekday[1]} per hour; {drop_off_text}; "
+        "rates incl. GST; effective 2026-01-01"
+    )
+    weekend_schedule = (
+        f"Sat/Sun/PH 0700-2200: free; 2200-0700: ${weekend[0]} per hour; "
+        f"{drop_off_text}; rates incl. GST; effective 2026-01-01"
+    )
+    return {
+        ALEXANDRA_RETAIL_CENTRE_ID: _rate_values(
+            weekdays_rate_1=weekday_schedule,
+            weekdays_rate_2=None,
+            saturday_rate=weekend_schedule,
+            sunday_ph_rate=weekend_schedule,
+            rate_source=ALEXANDRA_RETAIL_CENTRE_RATE_SOURCE,
+            rate_source_url=ALEXANDRA_RETAIL_CENTRE_URL,
+            as_of=as_of,
+        )
+    }
+
+
 def build_official_mall_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -674,6 +785,8 @@ def build_official_mall_rates(
         parse_three_two_one_clementi_page(pages["three_two_one_clementi"], as_of),
         parse_wisteria_mall_page(pages["wisteria_mall"], as_of),
         parse_rochester_mall_page(pages["rochester_mall"], as_of),
+        parse_yewtee_point_page(pages["yewtee_point"], as_of),
+        parse_alexandra_retail_centre_page(pages["alexandra_retail_centre"], as_of),
     )
     overrides: dict[str, dict[str, Any]] = {}
     for parsed in parsed_pages:

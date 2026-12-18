@@ -162,7 +162,9 @@ Plaza](https://www.thomsonplaza.com.sg/mall-info/amenities/), and [The Clementi
 Mall](https://theclementimall.com/visit-us/), [321
 Clementi](https://321clementi.com.sg/mobile/location.aspx), [Wisteria
 Mall](https://www.wisteriamall.com.sg/getting-here/), and [Rochester
-Mall](https://www.rochestermall.com.sg/getting-here/). These pages are read at
+Mall](https://www.rochestermall.com.sg/getting-here/), [YewTee
+Point](https://yewteepoint.com.sg/getting/), and [Alexandra Retail
+Centre](https://www.arc4u.com.sg/getting-to-arc/). These pages are read at
 refresh time, rather than copied from an aggregator; the source link and
 checked date are shown with the rate so users can verify the entrance sign.
 The Seletar Mall page does not publish a public-holiday rule, and The Clementi
