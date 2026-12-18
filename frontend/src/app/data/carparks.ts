@@ -13,6 +13,7 @@ export type CarparkSource =
     | 'jtc'
     | 'nparks'
     | 'parkingkaki'
+    | 'capitaland'
     | 'osm'
     | 'supplemental';
 

@@ -243,6 +243,7 @@ def _load_existing_records() -> list[tuple[float, float, str]]:
         ("suss_carparks.csv", "lat", "lng", "name"),
         ("sim_carparks.csv", "lat", "lng", "name"),
         ("parking_kaki_carparks.csv", "lat", "lng", "name"),
+        ("capitaland_carparks.csv", "lat", "lng", "name"),
         ("openstreetmap_carparks.csv", "lat", "lng", "name"),
         ("supplemental_carparks.csv", "lat", "lng", "name"),
     )

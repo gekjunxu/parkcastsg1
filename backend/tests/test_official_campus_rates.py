@@ -18,6 +18,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_sentosa_page,
     parse_sutd_page,
     parse_tp_page,
+    _decode_response,
 )
 
 
@@ -123,6 +124,15 @@ CHANGI_AIRPORT_PAGE = """
     General Parking (B3 to B5): S$0.65/15 mins block
   </td></tr>
 </table>
+"""
+
+CHANGI_AIRPORT_CURRENT_PAGE = """
+<h1>Changi Airport Parking</h1>
+<h2>Normal Parking Rates</h2>
+<p>Terminal 1 / Jewel Car Park</p>
+<p>Short-term Parking (B2M and B2): First 90 mins S$0.65/15 mins block;
+   Subsequent 30 mins or part thereof S$5/30 mins.
+   General Parking (B3 to B5): S$0.65/15 mins block</p>
 """
 
 TP_PAGE = """
@@ -286,6 +296,24 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["saturday_rate"], rate)
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["sunday_ph_rate"], rate)
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["rate_source"], "Changi Airport official parking page")
+
+    def test_changi_parser_accepts_current_page_without_colons_after_rate_labels(self):
+        overrides = parse_changi_airport_page(CHANGI_AIRPORT_CURRENT_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["yt:ZB5FKfbm-RQ"]["weekdays_rate_1"],
+            "General parking (B3-B5): $0.65 per 15 mins; "
+            "Short-term parking (B2M, B2): first 90 mins $0.65 per 15 mins, "
+            "then $5 per 30 mins",
+        )
+
+    def test_response_decoder_prefers_detected_encoding(self):
+        class ResponseStub:
+            content = "Day Session: 7:00am – 10:30pm".encode("utf-8")
+            apparent_encoding = "utf-8"
+            encoding = "iso-8859-1"
+
+        self.assertIn("–", _decode_response(ResponseStub()))
 
     def test_tp_parser_maps_the_public_motor_vehicle_rate(self):
         overrides = parse_tp_page(TP_PAGE, self.AS_OF)

@@ -1,0 +1,5 @@
+[
+  {"SiteCode": "NEW", "SiteDesc": "New CapitaLand Site", "LotBalance": "12", "LotTotal": "80"},
+  {"SiteCode": "B+", "SiteDesc": "Bugis+", "LotBalance": "5", "LotTotal": "40"},
+  {"SiteCode": "MISSING", "SiteDesc": "No Coordinate Join", "LotBalance": "1", "LotTotal": "2"}
+]

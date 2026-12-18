@@ -1,0 +1,28 @@
+[
+  {
+    "source": "cl",
+    "id": "cl:NEW",
+    "name": "New CapitaLand Site",
+    "address": "1 Example Avenue Singapore",
+    "lat": 1.3500,
+    "lng": 103.9000,
+    "total_lots": 75,
+    "carpark_type": "Commercial",
+    "free_parking": "NO",
+    "short_term_parking": "WHOLE DAY",
+    "central_area": 0,
+    "rates": [{"label": "Daily", "rate": "$2/hr"}],
+    "rate_source": "operator",
+    "rate_as_of": "2026-12-18",
+    "updated_at": "2026-12-18T00:00:00Z"
+  },
+  {
+    "source": "cl",
+    "id": "cl:B+",
+    "name": "Bugis+",
+    "address": "201 Victoria Street Singapore",
+    "lat": 1.2997,
+    "lng": 103.8541,
+    "total_lots": 300
+  }
+]

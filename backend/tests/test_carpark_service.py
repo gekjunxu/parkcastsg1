@@ -67,6 +67,7 @@ class CarparkServiceTests(unittest.IsolatedAsyncioTestCase):
             FakeSource("suss", [], id_prefix="SUSS_"),
             FakeSource("sim", [], id_prefix="SIM_"),
             FakeSource("nus", [], id_prefix="NUS_"),
+            FakeSource("capitaland", [], id_prefix="PK_CL_"),
             FakeSource("ura", [], id_prefix="URA_"),
             FakeSource("lta", [], id_prefix="LTA_"),
             FakeSource("hdb", [], id_prefix=None),
@@ -74,7 +75,7 @@ class CarparkServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(
             [source.source_name for source in CarparkService(sources).sources],
-            ["hdb", "lta", "ura", "ura_lot", "nus", "smu", "ite", "suss", "sim", "parkingkaki", "osm", "supplemental"],
+            ["hdb", "lta", "ura", "ura_lot", "nus", "smu", "ite", "suss", "sim", "capitaland", "parkingkaki", "osm", "supplemental"],
         )
 
     def setUp(self):

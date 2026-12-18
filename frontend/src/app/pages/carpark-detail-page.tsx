@@ -31,6 +31,17 @@ function RateRow({ label, value }: { label: string; value: string }) {
   )
 }
 
+function formatRateDate(value?: string): string | null {
+  if (!value) return null
+  const parsed = new Date(`${value.slice(0, 10)}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return value
+  return new Intl.DateTimeFormat('en-SG', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(parsed)
+}
+
 export function CarparkDetailPage() {
   const navigate = useNavigate()
   const { id } = useParams()
@@ -310,6 +321,8 @@ export function CarparkDetailPage() {
                           ? 'NParks maintained parking catalogue'
                           : carpark.source === 'parkingkaki'
                             ? 'Parking Kaki supplemental catalogue'
+                          : carpark.source === 'capitaland'
+                            ? 'CapitaLand JustPark operator catalogue'
                           : carpark.source === 'osm'
                             ? 'OpenStreetMap mapped parking catalogue'
                           : 'Live API from data.gov.sg'}
@@ -355,6 +368,35 @@ export function CarparkDetailPage() {
             <h2 className='text-base font-semibold text-gray-900 mb-4'>
               Detailed Pricing
             </h2>
+            <div
+              className={`mb-5 rounded-lg border p-3 ${
+                carpark.rateSource
+                  ? 'border-blue-100 bg-blue-50'
+                  : 'border-amber-100 bg-amber-50'
+              }`}
+              data-testid='rate-provenance'
+            >
+              {carpark.rateSource ? (
+                <>
+                  <RateRow label='Rate source' value={carpark.rateSource} />
+                  {formatRateDate(carpark.rateAsOf) && (
+                    <RateRow
+                      label='Checked on'
+                      value={formatRateDate(carpark.rateAsOf) ?? ''}
+                    />
+                  )}
+                  <p className='mt-2 text-xs text-blue-800'>
+                    Rates can change. Please confirm the operator&apos;s signs
+                    or source page before parking.
+                  </p>
+                </>
+              ) : (
+                <p className='text-xs text-amber-800'>
+                  No current dated rate source is available for this carpark;
+                  confirm the tariff on-site before comparing prices.
+                </p>
+              )}
+            </div>
             {(() => {
               const breakdown = generatePricingBreakdown(carpark)
               return (

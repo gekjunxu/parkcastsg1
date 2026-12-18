@@ -57,8 +57,15 @@ database pipeline.
 - `fetch_parking_kaki_carparks.py`: downloads the public
   [Parking Kaki inventory](https://parkingkaki.com/) and keeps only Singapore
   non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
-  NParks, SMU, or the existing geocoded catalogue. It retains recent operator
-  rate text but removes rates with no date or rates older than 60 days.
+  NParks, SMU, or the existing geocoded catalogue. It leaves maintained
+  `cl:` CapitaLand rows to `fetch_capitaland_carparks.py`, retains recent
+  operator rate text, and removes rates with no date or rates older than 60
+  days.
+- `fetch_capitaland_carparks.py`: joins the maintained Singapore `cl:` rows
+  from the Parking Kaki feed to CapitaLand's public [JustPark lot directory](https://justpark.capitaland.com/Lot-Availability),
+  keeps only operator sites not already covered by the bundled catalogues, and
+  records the operator site code for live availability lookups. It does not
+  guess coordinates when the maintained coordinate join is missing.
 - `fetch_openstreetmap_carparks.py`: queries named off-street and explicitly
   accessible `amenity=parking` features from the maintained
   [OpenStreetMap](https://www.openstreetmap.org/) map through bounded
@@ -121,6 +128,18 @@ treated as a second marker for an existing site. On the 2026-12-18 snapshot,
 all car-lot codes absent from the daily URA details export matched an existing
 catalogue location, so `ura_lot_carparks.csv` is intentionally header-only.
 
+CapitaLand's public [JustPark lot directory](https://justpark.capitaland.com/Lot-Availability)
+publishes a current site list and lot totals for its Singapore properties. The
+location join uses the maintained `cl:` records in Parking Kaki, and the
+runtime `capitaland` adapter queries JustPark's public site-list request for
+current car availability. If that request fails, the location remains visible
+with unknown availability. The generated source is deliberately limited to
+sites not already represented elsewhere, so an operator record does not create
+a second marker for a mall already covered by LTA or Parking Kaki. Existing
+`PK_CL_*` IDs are retained when rows move out of the Parking Kaki importer.
+Any tariff inherited from that coordinate feed is labelled `Parking Kaki / ...`
+to distinguish it from the operator's live lot count.
+
 Refresh the catalogues from the repository root:
 
 ```sh
@@ -135,6 +154,7 @@ python src/data_pipeline/fetch_ite_carparks.py
 python src/data_pipeline/fetch_suss_carparks.py
 python src/data_pipeline/fetch_sim_carparks.py
 python src/data_pipeline/fetch_parking_kaki_carparks.py
+python src/data_pipeline/fetch_capitaland_carparks.py
 python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
 ```
@@ -142,12 +162,16 @@ python src/data_pipeline/fetch_openstreetmap_carparks.py
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
 existing HDB, LTA, URA, URA lot, supplemental, JTC, NParks, NUS, SMU, ITE, SUSS, SIM, Parking Kaki,
-and OpenStreetMap locations. Run the NUS refresh before the Parking Kaki and
+CapitaLand, and OpenStreetMap locations. Run the NUS refresh before the
+Parking Kaki, CapitaLand, and
 OpenStreetMap refreshes when all are being regenerated, so official rows
 replace overlapping aggregator/map rows. Static rate-bearing sources also
 carry `rate_source`, `rate_as_of`, and optional `rate_valid_until` metadata;
 the runtime static adapter hides expired or older-than-60-day rates while
-retaining the location.
+retaining the location. The detail view shows the source and checked date when
+a tariff is available, and explicitly asks users to verify on-site when no
+current dated rate is mapped. Third-party or manually collected tariffs remain
+advisory and are labelled with their source.
 
 The HDB information export is maintained separately from `CarparkRates.csv`.
 Refreshing it may add, remove, or correct HDB locations and parking-window

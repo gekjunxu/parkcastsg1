@@ -37,7 +37,7 @@ DUPLICATE_RADIUS_METRES = 40.0
 _LAT_MIN, _LAT_MAX = 1.15, 1.50
 _LNG_MIN, _LNG_MAX = 103.55, 104.10
 _METRES_PER_DEGREE = 111_320.0
-_EXCLUDED_SOURCES = frozenset({"hdb", "lta", "ev"})
+_EXCLUDED_SOURCES = frozenset({"hdb", "lta", "ev", "cl"})
 _EXCLUDED_AGENCIES = frozenset({"hdb", "lta", "ura", "jtc", "nparks"})
 
 
@@ -324,6 +324,7 @@ def _load_existing_points() -> list[tuple[float, float]]:
         "ite_carparks.csv",
         "suss_carparks.csv",
         "sim_carparks.csv",
+        "capitaland_carparks.csv",
         "ura_lot_carparks.csv",
     ):
         points.extend(_load_points_from_csv(data_dir / filename, "lat", "lng"))

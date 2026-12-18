@@ -35,6 +35,7 @@ def load_static_lookup(csv_path: Path, id_prefix: str) -> dict[str, dict]:
                 lookup[raw_id] = {
                     "name": name,
                     "address": row.get("address", name).strip() or name,
+                    "operator_site_code": row.get("operator_site_code", "").strip() or raw_id,
                     "lat": float(row["lat"]),
                     "lng": float(row["lng"]),
                     "total_lots": int(row.get("total_lots", 0) or 0),

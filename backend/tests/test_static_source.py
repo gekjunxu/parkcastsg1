@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import AsyncMock, patch
 
 from app.carparks.errors import CarparkNotFoundError
 from app.carparks.service import build_default_service
 from app.carparks.sources.static import StaticCarparkSource
 from app.data.ite_carpark_lookup import ITE_CARPARK_LOOKUP
+from app.data.capitaland_carpark_lookup import CAPITALAND_CARPARK_LOOKUP
 from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
 from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
 from app.data.sim_carpark_lookup import SIM_CARPARK_LOOKUP
@@ -122,6 +124,18 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.source, "sim")
         self.assertIn("SIM", result.name)
         self.assertEqual(result.rate_source, "SIM official contact page")
+
+    async def test_capitaland_catalogue_keys_are_raw_under_the_operator_route(self):
+        if not CAPITALAND_CARPARK_LOOKUP:
+            self.skipTest("no uncovered CapitaLand rows in the current snapshot")
+        raw_id = next(iter(CAPITALAND_CARPARK_LOOKUP))
+        source = next(source for source in build_default_service().sources if source.source_name == "capitaland")
+
+        with patch.object(source, "_fetch_live", new=AsyncMock(return_value=(None, None))):
+            result = await source.get_by_id(f"PK_CL_{raw_id}", None, None)
+
+        self.assertEqual(result.id, f"PK_CL_{raw_id}")
+        self.assertEqual(result.source, "capitaland")
 
 
 if __name__ == "__main__":

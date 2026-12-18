@@ -625,14 +625,14 @@ def parse_changi_airport_page(html: str, as_of: date) -> dict[str, dict[str, Any
             raise ValueError(f"Changi Airport page is missing expected marker: {marker}")
 
     general = re.search(
-        r"general\s+parking\s*\(\s*b3\s+to\s+b5\s*\)\s*:\s*"
+        r"general\s+parking\s*\(\s*b3\s+to\s+b5\s*\)\s*:?\s*"
         r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*(?:/|per\s+)\s*15\s*mins?",
         plain_text,
         flags=re.IGNORECASE,
     )
     short_first = re.search(
         r"short-term\s+parking\s*\(\s*b2m\s+and\s+b2\s*\).*?"
-        r"first\s+90\s+mins?\s+s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*"
+        r"first\s+90\s+mins?\s*:?\s*s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*"
         r"(?:/|per\s+)\s*15\s*mins?",
         plain_text,
         flags=re.IGNORECASE,
@@ -749,6 +749,12 @@ def apply_official_campus_rates(
     return updated
 
 
+def _decode_response(response: Any) -> str:
+    """Decode response bytes using the detector before parsing HTML text."""
+    encoding = response.apparent_encoding or response.encoding or "utf-8"
+    return response.content.decode(encoding, errors="replace")
+
+
 def _download_pages() -> dict[str, str]:
     import requests
 
@@ -756,7 +762,10 @@ def _download_pages() -> dict[str, str]:
     for key, url in _PAGE_URLS.items():
         response = requests.get(url, timeout=45, headers={"User-Agent": "ParkCastSG/1.0"})
         response.raise_for_status()
-        pages[key] = response.text
+        # RP currently serves UTF-8 bytes with an ISO-8859-1 Content-Type
+        # declaration.  Decode the bytes using the detector before parsing
+        # punctuation such as the en dash in its session windows.
+        pages[key] = _decode_response(response)
     return pages
 
 

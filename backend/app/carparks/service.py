@@ -8,12 +8,14 @@ from math import ceil, isfinite
 from app.carparks.helpers import canonicalise_name, haversine
 from app.carparks.models import CarparkAvailability
 from app.carparks.sources.base import CarparkSource
+from app.carparks.sources.capitaland import CapitalandSource
 from app.carparks.sources.hdb import HdbSource
 from app.carparks.sources.lta import LtaSource
 from app.carparks.sources.static import StaticCarparkSource
 from app.carparks.sources.supplemental import SupplementalSource
 from app.carparks.sources.ura import UraSource
 from app.data.carpark_lookup import CARPARK_LOOKUP
+from app.data.capitaland_carpark_lookup import CAPITALAND_CARPARK_LOOKUP
 from app.data.lta_carpark_lookup import LTA_CARPARK_LOOKUP
 from app.data.lta_rates_lookup import lookup_rate
 from app.data.jtc_carpark_lookup import JTC_CARPARK_LOOKUP
@@ -42,9 +44,10 @@ _SOURCE_PRIORITY = {
     "sim": 8,
     "jtc": 9,
     "nparks": 10,
-    "parkingkaki": 11,
-    "osm": 12,
-    "supplemental": 13,
+    "capitaland": 11,
+    "parkingkaki": 12,
+    "osm": 13,
+    "supplemental": 14,
 }
 
 
@@ -129,6 +132,7 @@ def build_default_service() -> CarparkService:
             StaticCarparkSource("sim", "SIM_", SIM_CARPARK_LOOKUP),
             StaticCarparkSource("jtc", "JTC_", JTC_CARPARK_LOOKUP),
             StaticCarparkSource("nparks", "NPARKS_", NPARKS_CARPARK_LOOKUP),
+            CapitalandSource(CAPITALAND_CARPARK_LOOKUP),
             StaticCarparkSource("parkingkaki", "PK_", PARKING_KAKI_CARPARK_LOOKUP),
             StaticCarparkSource("osm", "OSM_", OPENSTREETMAP_CARPARK_LOOKUP),
             SupplementalSource(SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP, lookup_rate),

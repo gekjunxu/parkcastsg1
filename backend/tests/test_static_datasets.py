@@ -28,6 +28,7 @@ class StaticDatasetTests(unittest.TestCase):
             "sim_carparks.csv",
             "nus_carparks.csv",
             "parking_kaki_carparks.csv",
+            "capitaland_carparks.csv",
             "openstreetmap_carparks.csv",
             "ura_lot_carparks.csv",
         ):
@@ -98,9 +99,15 @@ class StaticDatasetTests(unittest.TestCase):
 
         with (DATA_DIR / "parking_kaki_carparks.csv").open(encoding="utf-8", newline="") as handle:
             parking_kaki_rows = list(csv.DictReader(handle))
-        self.assertGreaterEqual(len(parking_kaki_rows), 800)
-        self.assertTrue(all(not row["external_id"].startswith(("hdb:", "lta:", "ev:")) for row in parking_kaki_rows))
-        self.assertTrue(any(row["name"] == "Sengkang Grand Mall" for row in parking_kaki_rows))
+        with (DATA_DIR / "capitaland_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            capitaland_rows = list(csv.DictReader(handle))
+        self.assertGreaterEqual(len(parking_kaki_rows) + len(capitaland_rows), 800)
+        self.assertGreater(len(capitaland_rows), 0)
+        self.assertTrue(all(not row["external_id"].startswith(("hdb:", "lta:", "ev:", "cl:")) for row in parking_kaki_rows))
+        self.assertTrue(all(row["external_id"].startswith("cl:") for row in capitaland_rows))
+        self.assertTrue(
+            any(row["name"] == "Sengkang Grand Mall" for row in [*parking_kaki_rows, *capitaland_rows])
+        )
 
         with (DATA_DIR / "openstreetmap_carparks.csv").open(encoding="utf-8", newline="") as handle:
             osm_rows = list(csv.DictReader(handle))
