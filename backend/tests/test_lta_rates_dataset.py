@@ -12,6 +12,9 @@ from src.data_pipeline.fetch_lta_rates import (
     parse_rate_table,
     write_rates,
 )
+from src.data_pipeline.fetch_official_lta_rates import (
+    build_operator_overrides,
+)
 
 
 LANDING = """
@@ -138,6 +141,32 @@ class LtaRatesDatasetTests(unittest.TestCase):
             header = output.read_text(encoding="utf-8").splitlines()[0]
         self.assertIn("rate_source_url", header)
         self.assertIn("rate_as_of", header)
+
+    def test_official_operator_pages_produce_only_existing_lta_targets(self):
+        fixture_dir = Path(__file__).parents[2] / "src" / "data_pipeline" / "fixtures" / "lta_rates"
+        pages = {
+            key: (fixture_dir / f"{key}.html").read_text(encoding="utf-8")
+            for key in ("funan", "vivocity", "paragon")
+        }
+
+        rows = build_operator_overrides(pages, date(2026, 12, 18))
+
+        self.assertEqual(
+            {row["carpark"] for row in rows},
+            {"Funan Mall", "VivoCity P2", "VivoCity P3", "Paragon"},
+        )
+        self.assertEqual(
+            next(row for row in rows if row["carpark"] == "Funan Mall")["rate_source"],
+            "Funan official concierge page",
+        )
+        self.assertIn(
+            "$2.20",
+            next(row for row in rows if row["carpark"] == "VivoCity P2")["saturday_rate"],
+        )
+        self.assertIn(
+            "+$2.10",
+            next(row for row in rows if row["carpark"] == "Paragon")["weekdays_rate_1"],
+        )
 
 
 if __name__ == "__main__":

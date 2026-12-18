@@ -35,6 +35,7 @@ LTA_PARKING_URL = (
 )
 OUTPUT_CSV = Path(__file__).resolve().parents[2] / "backend" / "app" / "data" / "CarparkRates.csv"
 OVERRIDES_PATH = Path(__file__).resolve().parent / "fixtures" / "lta_rates" / "overrides.json"
+OPERATOR_OVERRIDES_PATH = Path(__file__).resolve().parent / "fixtures" / "lta_rates" / "operator_overrides.json"
 EXPECTED_CATEGORIES = {
     "Orchard",
     "Central, North & North East",
@@ -322,6 +323,7 @@ def main() -> None:
     parser.add_argument("--as-of", type=date.fromisoformat, default=date.today())
     parser.add_argument("--fixture-dir", type=Path)
     parser.add_argument("--overrides", type=Path, default=OVERRIDES_PATH)
+    parser.add_argument("--operator-overrides", type=Path, default=OPERATOR_OVERRIDES_PATH)
     parser.add_argument("--output", type=Path, default=OUTPUT_CSV)
     args = parser.parse_args()
 
@@ -341,8 +343,9 @@ def main() -> None:
             print(f"Fetching {category}: {url}")
             page_rows.extend(parse_rate_table(_download(url), category, url, args.as_of))
 
+    override_rows = [*load_overrides(args.overrides), *load_overrides(args.operator_overrides)]
     rows = drop_expired_rate_rows(
-        merge_rate_rows(page_rows, load_overrides(args.overrides)),
+        merge_rate_rows(page_rows, override_rows),
         args.as_of,
     )
     write_rates(rows, args.output)

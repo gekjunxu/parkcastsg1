@@ -94,6 +94,19 @@ class RateLookupTests(unittest.TestCase):
         self.assertAlmostEqual(location["lat"], 1.373824377794677)
         self.assertAlmostEqual(location["lng"], 103.9487488736156)
 
+    def test_official_operator_pages_supply_current_lta_mall_rates(self):
+        funan = lookup_rate("Funan Mall")
+        vivocity = lookup_rate("VivoCity P2")
+        paragon = lookup_rate("Paragon")
+
+        self.assertIsNotNone(funan)
+        self.assertIsNotNone(vivocity)
+        self.assertIsNotNone(paragon)
+        assert funan is not None and vivocity is not None and paragon is not None
+        self.assertEqual(funan["rate_source"], "Funan official concierge page")
+        self.assertIn("$2.20", vivocity["saturday_rate"])
+        self.assertIn("+$2.10", paragon["weekdays_rate_1"])
+
     def test_rate_freshness_fails_closed(self):
         current = {
             "rate_source": "test",

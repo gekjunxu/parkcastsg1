@@ -1,0 +1,50 @@
+[
+  {
+    "carpark": "Funan Mall",
+    "category": "South & CBD",
+    "weekdays_rate_1": "Mon-Fri/Eve PH 0000-1759: $2.40 1st hr; $0.65 per 15 mins; 10-min grace",
+    "weekdays_rate_2": "Mon-Fri/Eve PH 1800-2359: $3.30 per entry",
+    "saturday_rate": "Sat/Sun/PH 0000-0259: $0.65 per 15 mins; 0300-1759: $2.60 1st 2 hrs; $0.65 per 15 mins; 1800-2359: $3.30 per entry; 10-min grace",
+    "sunday_publicholiday_rate": "Sat/Sun/PH 0000-0259: $0.65 per 15 mins; 0300-1759: $2.60 1st 2 hrs; $0.65 per 15 mins; 1800-2359: $3.30 per entry; 10-min grace",
+    "rate_source": "Funan official concierge page",
+    "rate_source_url": "https://www.capitaland.com/sg/malls/funan/en/concierge.html",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "Paragon",
+    "category": "Orchard",
+    "weekdays_rate_1": "Mon-Sat 0300-1659: $3.00 1st hr; $1.60 per 30 mins; 1100-1500 peak surcharge +$2.10",
+    "weekdays_rate_2": "Mon-Sat 1700-0259: $4.60 per entry",
+    "saturday_rate": "Mon-Sat 0300-1659: $3.00 1st hr; $1.60 per 30 mins; 1100-1500 peak surcharge +$2.10",
+    "sunday_publicholiday_rate": "Sun/PH 0300-1659: $3.00 1st hr; $1.60 per 30 mins; 1700-0259: $4.60 per entry",
+    "rate_source": "Paragon official getting-here page",
+    "rate_source_url": "https://paragon.com.sg/services/getting-here/",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "VivoCity P2",
+    "category": "South & CBD",
+    "weekdays_rate_1": "Mon-Fri 0400-2359: $1.60 1st hr; $0.80 per 30 mins",
+    "weekdays_rate_2": "Mon-Fri 0000-0359: $3.20 per entry",
+    "saturday_rate": "Sat/Sun/Eve PH/PH 0400-2359: $2.20 1st hr; $1.10 per 30 mins; 0000-0359: $4.80 per entry",
+    "sunday_publicholiday_rate": "Sat/Sun/Eve PH/PH 0400-2359: $2.20 1st hr; $1.10 per 30 mins; 0000-0359: $4.80 per entry",
+    "rate_source": "VivoCity official about-us page",
+    "rate_source_url": "https://www.vivocity.com.sg/about-us",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "VivoCity P3",
+    "category": "South & CBD",
+    "weekdays_rate_1": "Mon-Fri 0400-2359: $1.60 1st hr; $0.80 per 30 mins",
+    "weekdays_rate_2": "Mon-Fri 0000-0359: $3.20 per entry",
+    "saturday_rate": "Sat/Sun/Eve PH/PH 0400-2359: $2.20 1st hr; $1.10 per 30 mins; 0000-0359: $4.80 per entry",
+    "sunday_publicholiday_rate": "Sat/Sun/Eve PH/PH 0400-2359: $2.20 1st hr; $1.10 per 30 mins; 0000-0359: $4.80 per entry",
+    "rate_source": "VivoCity official about-us page",
+    "rate_source_url": "https://www.vivocity.com.sg/about-us",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  }
+]
