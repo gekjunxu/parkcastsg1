@@ -36,6 +36,9 @@ KINEX_URL = "https://kinex.com.sg/getting_here"
 SINGPOST_CENTRE_URL = "https://www.singpostcentre.com/amenities/"
 THOMSON_PLAZA_URL = "https://www.thomsonplaza.com.sg/mall-info/amenities/"
 CLEMENTI_MALL_URL = "https://theclementimall.com/visit-us/"
+THREE_TWO_ONE_CLEMENTI_URL = "https://321clementi.com.sg/mobile/location.aspx"
+WISTERIA_MALL_URL = "https://www.wisteriamall.com.sg/getting-here/"
+ROCHESTER_MALL_URL = "https://www.rochestermall.com.sg/getting-here/"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PARKING_KAKI_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -50,6 +53,9 @@ KINEX_RATE_SOURCE = "KINEX official getting-here page"
 SINGPOST_CENTRE_RATE_SOURCE = "SingPost Centre official amenities page"
 THOMSON_PLAZA_RATE_SOURCE = "Thomson Plaza official amenities page"
 CLEMENTI_MALL_RATE_SOURCE = "The Clementi Mall official visit page"
+THREE_TWO_ONE_CLEMENTI_RATE_SOURCE = "321 Clementi official location page"
+WISTERIA_MALL_RATE_SOURCE = "Wisteria Mall official getting-here page"
+ROCHESTER_MALL_RATE_SOURCE = "Rochester Mall official getting-here page"
 
 _PAGE_KEYS = (
     "plq",
@@ -62,6 +68,9 @@ _PAGE_KEYS = (
     "singpost_centre",
     "thomson_plaza",
     "clementi_mall",
+    "three_two_one_clementi",
+    "wisteria_mall",
+    "rochester_mall",
 )
 _PAGE_URLS = {
     "plq": PLQ_URL,
@@ -74,6 +83,9 @@ _PAGE_URLS = {
     "singpost_centre": SINGPOST_CENTRE_URL,
     "thomson_plaza": THOMSON_PLAZA_URL,
     "clementi_mall": CLEMENTI_MALL_URL,
+    "three_two_one_clementi": THREE_TWO_ONE_CLEMENTI_URL,
+    "wisteria_mall": WISTERIA_MALL_URL,
+    "rochester_mall": ROCHESTER_MALL_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -97,6 +109,9 @@ KINEX_ID = "sgcm:852"
 SINGPOST_CENTRE_ID = "sgcm:259"
 THOMSON_PLAZA_ID = "sgcm:302"
 CLEMENTI_MALL_ID = "sgcm:728"
+THREE_TWO_ONE_CLEMENTI_ID = "sgcm:1186"
+WISTERIA_MALL_ID = "sgcm:984"
+ROCHESTER_MALL_ID = "yt:kluBt31fzwI"
 
 
 class _TextParser(HTMLParser):
@@ -521,6 +536,123 @@ def parse_clementi_mall_page(html: str, as_of: date) -> dict[str, dict[str, Any]
     }
 
 
+def parse_three_two_one_clementi_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    text = _plain_text(html)
+    _require_markers(
+        text,
+        "321 Clementi",
+        (
+            "321 clementi",
+            "carpark charges",
+            "operates 24 hours (daily)",
+            "10 mins grace period",
+            "car parking rates",
+            "motorcycle parking rates",
+            "all charges are inclusive of gst",
+        ),
+    )
+    values = _amounts(
+        _section(text, "car parking rates", "motorcycle parking rates"),
+        2,
+        "321 Clementi",
+    )
+    schedule = (
+        f"Daily: 10-min grace; ${values[0]} first hour; ${values[1]} per 30 minutes; "
+        "rates incl. GST"
+    )
+    return {
+        THREE_TWO_ONE_CLEMENTI_ID: _rate_values(
+            weekdays_rate_1=schedule,
+            weekdays_rate_2=None,
+            saturday_rate=schedule,
+            sunday_ph_rate=schedule,
+            rate_source=THREE_TWO_ONE_CLEMENTI_RATE_SOURCE,
+            rate_source_url=THREE_TWO_ONE_CLEMENTI_URL,
+            as_of=as_of,
+        )
+    }
+
+
+def parse_wisteria_mall_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    text = _plain_text(html)
+    _require_markers(
+        text,
+        "Wisteria Mall",
+        (
+            "wisteria mall",
+            "parking rates",
+            "mondays to fridays (cars)",
+            "weekends / public holidays (cars)",
+            "motorcycles",
+            "grace period",
+            "all rates are inclusive of gst",
+        ),
+    )
+    weekday = _amounts(
+        _section(text, "mondays to fridays (cars)", "weekends / public holidays (cars)"),
+        2,
+        "Wisteria Mall",
+    )
+    weekend = _amounts(
+        _section(
+            text,
+            "weekends / public holidays (cars)",
+            "mondays to fridays / weekends / public holidays (motorcycles)",
+        ),
+        2,
+        "Wisteria Mall",
+    )
+    weekday_schedule = (
+        f"Mon-Fri: ${weekday[0]} first hour; ${weekday[1]} per 30 minutes; "
+        "10-min grace; rates incl. GST"
+    )
+    weekend_schedule = (
+        f"Sat/Sun/PH: ${weekend[0]} first hour; ${weekend[1]} per 30 minutes; "
+        "10-min grace; rates incl. GST"
+    )
+    return {
+        WISTERIA_MALL_ID: _rate_values(
+            weekdays_rate_1=weekday_schedule,
+            weekdays_rate_2=None,
+            saturday_rate=weekend_schedule,
+            sunday_ph_rate=weekend_schedule,
+            rate_source=WISTERIA_MALL_RATE_SOURCE,
+            rate_source_url=WISTERIA_MALL_URL,
+            as_of=as_of,
+        )
+    }
+
+
+def parse_rochester_mall_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    text = _plain_text(html)
+    _require_markers(
+        text,
+        "Rochester Mall",
+        (
+            "rochester mall",
+            "parking rates",
+            "cars",
+            "monday - sunday & public holiday",
+            "car park grace period",
+            "motorcycles",
+            "same as weekdays",
+        ),
+    )
+    values = _amounts(_section(text, "cars", "motorcycles"), 2, "Rochester Mall")
+    schedule = f"Daily: ${values[0]} first hour; ${values[1]} per 30 minutes; 10-min grace"
+    return {
+        ROCHESTER_MALL_ID: _rate_values(
+            weekdays_rate_1=schedule,
+            weekdays_rate_2=None,
+            saturday_rate=schedule,
+            sunday_ph_rate=schedule,
+            rate_source=ROCHESTER_MALL_RATE_SOURCE,
+            rate_source_url=ROCHESTER_MALL_URL,
+            as_of=as_of,
+        )
+    }
+
+
 def build_official_mall_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -539,6 +671,9 @@ def build_official_mall_rates(
         parse_singpost_centre_page(pages["singpost_centre"], as_of),
         parse_thomson_plaza_page(pages["thomson_plaza"], as_of),
         parse_clementi_mall_page(pages["clementi_mall"], as_of),
+        parse_three_two_one_clementi_page(pages["three_two_one_clementi"], as_of),
+        parse_wisteria_mall_page(pages["wisteria_mall"], as_of),
+        parse_rochester_mall_page(pages["rochester_mall"], as_of),
     )
     overrides: dict[str, dict[str, Any]] = {}
     for parsed in parsed_pages:

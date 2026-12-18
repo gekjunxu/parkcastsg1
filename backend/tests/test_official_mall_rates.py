@@ -15,6 +15,9 @@ try:
         SINGPOST_CENTRE_ID,
         THOMSON_PLAZA_ID,
         CLEMENTI_MALL_ID,
+        THREE_TWO_ONE_CLEMENTI_ID,
+        WISTERIA_MALL_ID,
+        ROCHESTER_MALL_ID,
         WATERWAY_POINT_ID,
         WOODLEIGH_MALL_ID,
         apply_official_mall_rates,
@@ -26,6 +29,9 @@ try:
         parse_singpost_centre_page,
         parse_thomson_plaza_page,
         parse_clementi_mall_page,
+        parse_three_two_one_clementi_page,
+        parse_wisteria_mall_page,
+        parse_rochester_mall_page,
         parse_seletar_mall_page,
         parse_waterway_point_page,
         parse_woodleigh_mall_page,
@@ -199,6 +205,50 @@ CLEMENTI_MALL_PAGE = """
 <p>Per entry: $1.70</p>
 """
 
+THREE_TWO_ONE_CLEMENTI_PAGE = """
+<h1>321 Clementi</h1>
+<h2>Directions &amp; Parking</h2>
+<h3>CARPARK CHARGES</h3>
+<p>Operates 24 hours (daily)</p>
+<p>10 Mins GRACE PERIOD</p>
+<p>Car Parking Rates</p>
+<p>1st hour $1.50</p>
+<p>Every half hour $0.80</p>
+<p>Motorcycle Parking Rates</p>
+<p>1st hour $1.00</p>
+<p>Every half hour $0.50</p>
+<p>(All charges are inclusive of GST)</p>
+"""
+
+WISTERIA_MALL_PAGE = """
+<h1>Getting Here - Wisteria Mall</h1>
+<h2>Parking Rates</h2>
+<p>Standard Rates:</p>
+<p>Mondays to Fridays (Cars):</p>
+<p>First Hour: $1.40 or part thereof</p>
+<p>Every subsequent half hour: $0.80 or part thereof</p>
+<p>Weekends / Public Holidays (Cars)</p>
+<p>First Hour: $1.50 or part thereof</p>
+<p>Every subsequent half hour: $0.80 or part thereof</p>
+<p>Mondays to Fridays / Weekends / Public Holidays (Motorcycles): Free Parking</p>
+<p>Grace Period: 10 minutes</p>
+<p>All rates are inclusive of GST.</p>
+"""
+
+ROCHESTER_MALL_PAGE = """
+<h1>Rochester Mall</h1>
+<h2>Parking rates</h2>
+<h3>Cars</h3>
+<p>Monday - Sunday &amp; Public Holiday</p>
+<p>1st Hour - $1.70</p>
+<p>Subsequent 30 mins or part thereof: S$0.85</p>
+<p>Car Park Grace Period: 10 mins</p>
+<h3>Motorcycles</h3>
+<p>$2.00 per entry</p>
+<p>Saturday, Sunday &amp; Public Holidays</p>
+<p>Same as weekdays</p>
+"""
+
 
 class OfficialMallRateTests(unittest.TestCase):
     def setUp(self):
@@ -277,6 +327,33 @@ class OfficialMallRateTests(unittest.TestCase):
         )
         self.assertEqual(clementi["saturday_rate"], clementi["weekdays_rate_1"])
 
+        three_two_one = parse_three_two_one_clementi_page(
+            THREE_TWO_ONE_CLEMENTI_PAGE, AS_OF
+        )[THREE_TWO_ONE_CLEMENTI_ID]
+        self.assertEqual(
+            three_two_one["weekdays_rate_1"],
+            "Daily: 10-min grace; $1.50 first hour; $0.80 per 30 minutes; rates incl. GST",
+        )
+        self.assertEqual(three_two_one["saturday_rate"], three_two_one["weekdays_rate_1"])
+        self.assertEqual(three_two_one["sunday_ph_rate"], three_two_one["weekdays_rate_1"])
+
+        wisteria = parse_wisteria_mall_page(WISTERIA_MALL_PAGE, AS_OF)[WISTERIA_MALL_ID]
+        self.assertEqual(
+            wisteria["weekdays_rate_1"],
+            "Mon-Fri: $1.40 first hour; $0.80 per 30 minutes; 10-min grace; rates incl. GST",
+        )
+        self.assertEqual(
+            wisteria["sunday_ph_rate"],
+            "Sat/Sun/PH: $1.50 first hour; $0.80 per 30 minutes; 10-min grace; rates incl. GST",
+        )
+
+        rochester = parse_rochester_mall_page(ROCHESTER_MALL_PAGE, AS_OF)[ROCHESTER_MALL_ID]
+        self.assertEqual(
+            rochester["weekdays_rate_1"],
+            "Daily: $1.70 first hour; $0.85 per 30 minutes; 10-min grace",
+        )
+        self.assertEqual(rochester["saturday_rate"], rochester["weekdays_rate_1"])
+
     def test_waterway_parser_reads_official_client_rendered_rate_metadata(self):
         waterway = parse_waterway_point_page(WATERWAY_POINT_METADATA_PAGE, AS_OF)[WATERWAY_POINT_ID]
 
@@ -299,6 +376,9 @@ class OfficialMallRateTests(unittest.TestCase):
                 "singpost_centre": SINGPOST_CENTRE_PAGE,
                 "thomson_plaza": THOMSON_PLAZA_PAGE,
                 "clementi_mall": CLEMENTI_MALL_PAGE,
+                "three_two_one_clementi": THREE_TWO_ONE_CLEMENTI_PAGE,
+                "wisteria_mall": WISTERIA_MALL_PAGE,
+                "rochester_mall": ROCHESTER_MALL_PAGE,
             },
             AS_OF,
         )
@@ -315,6 +395,9 @@ class OfficialMallRateTests(unittest.TestCase):
                 SINGPOST_CENTRE_ID,
                 THOMSON_PLAZA_ID,
                 CLEMENTI_MALL_ID,
+                THREE_TWO_ONE_CLEMENTI_ID,
+                WISTERIA_MALL_ID,
+                ROCHESTER_MALL_ID,
             },
         )
         self.assertTrue(all(values["rate_source_url"].startswith("https://") for values in overrides.values()))
@@ -352,6 +435,9 @@ class OfficialMallRateTests(unittest.TestCase):
             SELETAR_MALL_ID,
             WOODLEIGH_MALL_ID,
             KINEX_ID,
+            THREE_TWO_ONE_CLEMENTI_ID,
+            WISTERIA_MALL_ID,
+            ROCHESTER_MALL_ID,
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -363,6 +449,18 @@ class OfficialMallRateTests(unittest.TestCase):
         self.assertEqual(
             rows[SINGPOST_CENTRE_ID]["rate_source_url"],
             "https://www.singpostcentre.com/amenities/",
+        )
+        self.assertEqual(
+            rows[THREE_TWO_ONE_CLEMENTI_ID]["rate_source_url"],
+            "https://321clementi.com.sg/mobile/location.aspx",
+        )
+        self.assertEqual(
+            rows[WISTERIA_MALL_ID]["rate_source_url"],
+            "https://www.wisteriamall.com.sg/getting-here/",
+        )
+        self.assertEqual(
+            rows[ROCHESTER_MALL_ID]["rate_source_url"],
+            "https://www.rochestermall.com.sg/getting-here/",
         )
 
 

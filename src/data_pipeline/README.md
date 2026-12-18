@@ -41,9 +41,10 @@ database pipeline.
 - `fetch_official_mall_rates.py`: downloads maintained official Singapore
   tariff pages for PLQ, Waterway Point, NEX, Hillion Mall, The Seletar Mall,
   The Woodleigh Mall, KINEX, SingPost Centre, Thomson Plaza, and The Clementi
-  Mall, then overlays rates onto existing Parking Kaki IDs. It handles
-  Waterway Point's client-rendered JSON rate block, records the exact source
-  URL and refresh date, and fails closed when a page or stable target changes.
+  Mall, and 321 Clementi, then overlays rates onto existing Parking Kaki IDs.
+  It handles Waterway Point's client-rendered JSON rate block, records the
+  exact source URL and refresh date, and fails closed when a page or stable
+  target changes.
 - `fetch_official_venue_rates.py`: parses the maintained Gardens by the Bay
   parking page and The Kallang's current official getting-here guide, then
   overlays their rates onto existing Parking Kaki and OpenStreetMap records.
@@ -158,11 +159,17 @@ Mall](https://www.hillionmall.com.sg/mall-information/parking-information/),
 [KINEX](https://kinex.com.sg/getting_here), [SingPost
 Centre](https://www.singpostcentre.com/amenities/), [Thomson
 Plaza](https://www.thomsonplaza.com.sg/mall-info/amenities/), and [The Clementi
-Mall](https://theclementimall.com/visit-us/). These pages are read at refresh
-time, rather than copied from an aggregator; the source link and checked date
-are shown with the rate so users can verify the entrance sign. The Seletar Mall
-page does not publish a public-holiday rule, and The Clementi Mall does not
-publish a grace period, so those fields say so explicitly instead of guessing.
+Mall](https://theclementimall.com/visit-us/), [321
+Clementi](https://321clementi.com.sg/mobile/location.aspx), [Wisteria
+Mall](https://www.wisteriamall.com.sg/getting-here/), and [Rochester
+Mall](https://www.rochestermall.com.sg/getting-here/). These pages are read at
+refresh time, rather than copied from an aggregator; the source link and
+checked date are shown with the rate so users can verify the entrance sign.
+The Seletar Mall page does not publish a public-holiday rule, and The Clementi
+Mall does not publish a grace period, so those fields say so explicitly
+instead of guessing. 321 Clementi publishes one daily car tariff, 10-minute
+grace, and GST-inclusive charges; that single schedule is applied to weekday,
+Saturday, Sunday, and public-holiday fields.
 
 The LTA catalogue also uses a few shorter display names. The rate lookup keeps
 these mappings explicit and conservative: `Hilton Orchard` → `Hilton Singapore
