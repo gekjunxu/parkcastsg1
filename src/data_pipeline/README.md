@@ -18,9 +18,9 @@ database pipeline.
   endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
   published weekday/Saturday per-minute rate windows.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
-  for NTU, SUTD, and LASALLE, then overlays rates onto matching Parking Kaki
-  IDs without creating duplicate locations. It fails closed when a page or
-  stable target changes.
+  for NTU, SUTD, LASALLE, NIE, NAFA, NYP, and Republic Polytechnic, then
+  overlays rates onto matching Parking Kaki IDs without creating duplicate
+  locations. It fails closed when a page or stable target changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
