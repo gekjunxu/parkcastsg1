@@ -10,6 +10,7 @@ from app.data.parking_kaki_carpark_lookup import PARKING_KAKI_CARPARK_LOOKUP
 from app.data.smu_carpark_lookup import SMU_CARPARK_LOOKUP
 from app.data.suss_carpark_lookup import SUSS_CARPARK_LOOKUP
 from app.data.sim_carpark_lookup import SIM_CARPARK_LOOKUP
+from app.data.supplemental_carpark_lookup import SUPPLEMENTAL_CARPARK_LOOKUP
 from app.data.ura_carpark_lookup import URA_CARPARK_LOOKUP
 from app.main import app
 
@@ -36,6 +37,25 @@ class CarparkEndToEndTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.json()["detail"], "URA carpark 'URA_DOES_NOT_EXIST' not found")
+
+    def test_pasir_ris_mall_supplemental_detail_is_available_with_published_rate(self):
+        self.assertIn("pasir ris mall", SUPPLEMENTAL_CARPARK_LOOKUP)
+
+        with TestClient(app) as client:
+            response = client.get("/api/v1/carparks/SUPP_PASIR_RIS_MALL")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["id"], "SUPP_PASIR_RIS_MALL")
+        self.assertEqual(body["name"], "Pasir Ris Mall")
+        self.assertEqual(body["source"], "supplemental")
+        self.assertAlmostEqual(body["lat"], 1.373824377794677)
+        self.assertAlmostEqual(body["lng"], 103.9487488736156)
+        self.assertIn("$1.36", body["weekdays_rate_1"])
+        self.assertEqual(
+            body["rate_source_url"],
+            "https://pasirrismall.com.sg/explore-pasir-ris-mall/getting-here/",
+        )
 
     def test_maintained_static_sources_are_available_without_live_credentials(self):
         jtc_id = next(iter(JTC_CARPARK_LOOKUP))
