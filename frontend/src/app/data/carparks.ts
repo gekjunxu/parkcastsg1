@@ -61,6 +61,7 @@ export interface Carpark {
     sundayPhRate?: string;
     rateSchedules?: CarparkRateSchedule[];
     rateSource?: string;
+    rateSourceUrl?: string;
     rateAsOf?: string;
     rateValidUntil?: string;
     // HDB pricing metadata

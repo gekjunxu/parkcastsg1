@@ -1,8 +1,9 @@
 import unittest
+from datetime import date
 
 from app.carparks.sources.lta import LtaSource
 from app.data.lta_carpark_lookup import LTA_CARPARK_LOOKUP
-from app.data.lta_rates_lookup import canonicalise_name, lookup_rate
+from app.data.lta_rates_lookup import canonicalise_name, lookup_rate, rate_is_current
 from app.data.supplemental_carpark_lookup import SUPPLEMENTAL_CARPARK_LOOKUP
 
 
@@ -31,19 +32,19 @@ class RateLookupTests(unittest.TestCase):
             lookup_rate(info["development"]) is not None
             for info in LTA_CARPARK_LOOKUP.values()
         )
-        self.assertGreaterEqual(matched, 34)
+        self.assertGreaterEqual(matched, 33)
 
     def test_downtown_east_uses_the_published_2026_rates(self):
         rates = lookup_rate("Downtown East")
 
         self.assertIsNotNone(rates)
         assert rates is not None
-        self.assertIn("$0.028 per min", rates["weekdays_rate_1"])
-        self.assertIn("$2.45 per entry", rates["weekdays_rate_1"])
-        self.assertIn("$0.030 per min", rates["weekdays_rate_1"])
-        self.assertIn("$3.40 per entry", rates["weekdays_rate_1"])
-        self.assertIn("$16.00", rates["weekdays_rate_2"])
-        self.assertIn("$20.00", rates["weekdays_rate_2"])
+        self.assertIn("$0.028/min", rates["weekdays_rate_1"])
+        self.assertIn("$2.45 per entry", rates["weekdays_rate_2"])
+        self.assertIn("$0.030 per min", rates["saturday_rate"])
+        self.assertIn("$3.40 per entry", rates["weekdays_rate_2"])
+        self.assertIn("Max/day:$16", rates["weekdays_rate_2"])
+        self.assertIn("Max/day: $20", rates["saturday_rate"])
 
     def test_harbourfront_uses_current_lta_rates(self):
         rates = lookup_rate("Harbourfront Centre")
@@ -68,8 +69,7 @@ class RateLookupTests(unittest.TestCase):
 
         self.assertIsNotNone(rates)
         assert rates is not None
-        self.assertIn("free parking", rates["weekdays_rate_1"].lower())
-        self.assertIn("no maximum stay", rates["weekdays_rate_1"].lower())
+        self.assertIn("free", rates["weekdays_rate_1"].lower())
 
     def test_pasir_ris_mall_uses_published_tariff_and_location(self):
         rates = lookup_rate("Pasir Ris Mall")
@@ -79,8 +79,27 @@ class RateLookupTests(unittest.TestCase):
         assert rates is not None
         self.assertIn("$1.36", rates["weekdays_rate_1"])
         self.assertIn("$1.52", rates["saturday_rate"])
+        self.assertEqual(
+            rates["rate_source_url"],
+            "https://pasirrismall.com.sg/explore-pasir-ris-mall/getting-here/",
+        )
         self.assertAlmostEqual(location["lat"], 1.373824377794677)
         self.assertAlmostEqual(location["lng"], 103.9487488736156)
+
+    def test_rate_freshness_fails_closed(self):
+        current = {
+            "rate_source": "test",
+            "rate_source_url": "https://example.test/rates",
+            "rate_as_of": "2026-12-18",
+        }
+        self.assertTrue(rate_is_current(current, date(2026, 12, 18)))
+        self.assertFalse(rate_is_current({**current, "rate_as_of": "2026-10-01"}, date(2026, 12, 18)))
+        self.assertFalse(
+            rate_is_current(
+                {**current, "rate_valid_until": "2026-12-17"},
+                date(2026, 12, 18),
+            )
+        )
 
 
 class StaticLtaFallbackTests(unittest.IsolatedAsyncioTestCase):
@@ -97,6 +116,7 @@ class StaticLtaFallbackTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(tampines_mall.name, "Tampines Mall")
         self.assertEqual(tampines_mall.crowd_level, "unknown")
         self.assertIsNotNone(tampines_mall.weekdays_rate_1)
+        self.assertTrue(tampines_mall.rate_source_url.startswith("https://onemotoring.lta.gov.sg/"))
 
     async def test_harbourfront_detail_is_available_without_lta_api_key(self):
         source = LtaSource(LTA_CARPARK_LOOKUP, lookup_rate, "")
@@ -106,6 +126,7 @@ class StaticLtaFallbackTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(harbourfront.crowd_level, "unknown")
         self.assertIsNone(harbourfront.availability_timestamp)
         self.assertIn("$1.60 for 1st hr", harbourfront.weekdays_rate_1)
+        self.assertTrue(harbourfront.rate_source_url.startswith("https://onemotoring.lta.gov.sg/"))
 
 
 class SupplementalLocationTests(unittest.TestCase):

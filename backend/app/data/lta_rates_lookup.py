@@ -16,6 +16,7 @@ Development name "Bukit Timah Plaza".
 from __future__ import annotations
 
 import csv
+from datetime import date
 import re
 from pathlib import Path
 
@@ -26,6 +27,7 @@ _RATES_CSV = _DATA_DIR / "CarparkRates.csv"
 
 # Rate record shape (all strings — raw free-text from the CSV)
 RateRecord = dict[str, str]
+MAX_RATE_AGE_DAYS = 60
 
 
 def _normalise(name: str) -> str:
@@ -36,6 +38,32 @@ def _normalise(name: str) -> str:
 def _strip_parens(name: str) -> str:
     """Remove trailing parenthetical content, e.g. ' (Multi-Storey Car Park)'."""
     return re.sub(r"\s*\(.*\)\s*$", "", name).strip()
+
+
+def rate_is_current(record: RateRecord, today: date | None = None) -> bool:
+    """Return whether a dated rate is safe to show to a user today.
+
+    A refresh date is required.  This deliberately fails closed for legacy
+    rows without provenance, future-dated rows, rows older than the normal
+    60-day maintenance interval, and explicitly expired promotions.
+    """
+    current_date = today or date.today()
+    if not record.get("rate_source") or not record.get("rate_source_url"):
+        return False
+    as_of_text = (record.get("rate_as_of") or "")[:10]
+    if not as_of_text:
+        return False
+    try:
+        as_of = date.fromisoformat(as_of_text)
+        valid_until_text = (record.get("rate_valid_until") or "")[:10]
+        valid_until = date.fromisoformat(valid_until_text) if valid_until_text else None
+    except ValueError:
+        return False
+    age = (current_date - as_of).days
+    return (
+        0 <= age <= MAX_RATE_AGE_DAYS
+        and (valid_until is None or valid_until >= current_date)
+    )
 
 
 def _load() -> tuple[
@@ -68,6 +96,10 @@ def _load() -> tuple[
                 "weekdays_rate_2": row.get("weekdays_rate_2", "").strip(),
                 "saturday_rate": row.get("saturday_rate", "").strip(),
                 "sunday_ph_rate": row.get("sunday_publicholiday_rate", "").strip(),
+                "rate_source": row.get("rate_source", "").strip(),
+                "rate_source_url": row.get("rate_source_url", "").strip(),
+                "rate_as_of": row.get("rate_as_of", "").strip(),
+                "rate_valid_until": row.get("rate_valid_until", "").strip(),
             }
 
             full_key = _normalise(name)
@@ -105,11 +137,14 @@ def lookup_rate(development: str) -> RateRecord | None:
     convert them to ``None`` before storing.
     """
     key = _normalise(development)
-    return (
-        _PRIMARY.get(key)
-        or _STRIPPED.get(key)
-        or _CANONICAL.get(canonicalise_name(development))
-    )
+    for candidate in (
+        _PRIMARY.get(key),
+        _STRIPPED.get(key),
+        _CANONICAL.get(canonicalise_name(development)),
+    ):
+        if candidate is not None and rate_is_current(candidate):
+            return candidate
+    return None
 
 
 # Convenience export expected by carparks.py

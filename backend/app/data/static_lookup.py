@@ -53,6 +53,7 @@ def load_static_lookup(csv_path: Path, id_prefix: str) -> dict[str, dict]:
                     "saturday_rate": _optional_text(row.get("saturday_rate")),
                     "sunday_ph_rate": _optional_text(row.get("sunday_ph_rate")),
                     "rate_source": _optional_text(row.get("rate_source")),
+                    "rate_source_url": _optional_text(row.get("rate_source_url")),
                     "rate_as_of": _optional_text(row.get("rate_as_of")),
                     "rate_valid_until": _optional_text(row.get("rate_valid_until")),
                 }

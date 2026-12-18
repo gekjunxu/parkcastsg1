@@ -47,6 +47,7 @@ class CarparkAvailability(BaseModel):
     sunday_ph_rate: str | None = None
     rate_schedules: list[CarparkRateSchedule] = Field(default_factory=list)
     rate_source: str | None = None
+    rate_source_url: str | None = None
     rate_as_of: str | None = None
     rate_valid_until: str | None = None
     availability_timestamp: str | None = None

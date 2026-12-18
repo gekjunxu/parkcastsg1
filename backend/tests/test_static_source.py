@@ -26,6 +26,7 @@ LOOKUP = {
         "short_term_parking": "WHOLE DAY",
         "car_park_type": "SURFACE CAR PARK",
         "rate_source": "test operator",
+        "rate_source_url": "https://example.test/rates",
         "rate_as_of": "2026-12-01",
         "rate_valid_until": "2026-12-31",
         "weekdays_rate_1": "$2.00/hr",
@@ -55,6 +56,7 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail.free_parking, "SUN & PH FR 7AM-10.30PM")
         self.assertEqual(detail.weekdays_rate_1, "$2.00/hr")
         self.assertEqual(detail.rate_source, "test operator")
+        self.assertEqual(detail.rate_source_url, "https://example.test/rates")
         self.assertEqual(detail.rate_as_of, "2026-12-01")
         self.assertEqual(detail.rate_valid_until, "2026-12-31")
         self.assertTrue(detail.is_central)
@@ -77,6 +79,7 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(detail.name, "JTC Example Carpark")
         self.assertIsNone(detail.weekdays_rate_1)
         self.assertIsNone(detail.rate_source)
+        self.assertIsNone(detail.rate_source_url)
         self.assertIsNone(detail.rate_as_of)
         self.assertIsNone(detail.rate_valid_until)
 

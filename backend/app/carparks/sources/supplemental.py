@@ -61,6 +61,10 @@ class SupplementalSource:
             weekdays_rate_2=rate_field(rate_values.get("weekdays_rate_2", "")),
             saturday_rate=rate_field(rate_values.get("saturday_rate", "")),
             sunday_ph_rate=rate_field(rate_values.get("sunday_ph_rate", "")),
+            rate_source=rate_values.get("rate_source"),
+            rate_source_url=rate_values.get("rate_source_url"),
+            rate_as_of=rate_values.get("rate_as_of"),
+            rate_valid_until=rate_values.get("rate_valid_until"),
         )
 
     async def list_nearby(self, lat: float, lng: float, radius: int) -> list[CarparkAvailability]:

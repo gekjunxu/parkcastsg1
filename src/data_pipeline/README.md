@@ -8,6 +8,10 @@ database pipeline.
 
 - `fetch_lta_carparks.py`: downloads LTA carpark metadata and writes the static
   LTA lookup CSV.
+- `fetch_lta_rates.py`: discovers the seven maintained Singapore-only
+  OneMotoring rate tables, records each page URL and refresh date, resolves
+  specialist-page duplicates deterministically, and applies only the reviewed
+  operator overrides in `fixtures/lta_rates/overrides.json`.
 - `fetch_hdb_carpark_information.py`: downloads the maintained monthly HDB
   information catalogue, validates Singapore-only coordinates, and regenerates
   both the source snapshot and its WGS84 coordinate companion. It does not
@@ -72,8 +76,8 @@ database pipeline.
   Singapore-area Overpass queries. It excludes private/permit/resident,
   street-side, drop-off, and vehicle-only facilities, removes locations
   already covered by the other catalogues, and imports no rates or capacity.
-- `geocode_rates_carparks.py`: geocodes rate-catalogue entries that are not in
-  the HDB or LTA datasets.
+- `geocode_rates_carparks.py`: geocodes current rate-catalogue entries that are
+  not in any bundled Singapore catalogue, with a 40-metre duplicate guard.
 - `generate_coords.py`: converts HDB SVY21 coordinates to WGS84.
 - `fetch_hdb.py` and `fetch_weather.py`: small API inspection helpers.
 - `spatial_mapping.py`: maps carparks to their nearest weather forecast area.
@@ -90,8 +94,19 @@ LTA refresh. Review generated diffs before copying CSV output into
 `backend/app/data/`. Rate text should retain its source wording because the
 frontend pricing parser supports time bands, per-entry charges, and free periods.
 
-There is currently no automatic updater for `CarparkRates.csv`. Each public
-release should record where and when its rate catalogue was obtained.
+`CarparkRates.csv` can be refreshed from the maintained [LTA OneMotoring
+parking-rate tables](https://onemotoring.lta.gov.sg/content/onemotoring/home/owning/ongoing-car-costs/parking/parking_rates.html):
+
+```sh
+python src/data_pipeline/fetch_lta_rates.py --as-of 2026-12-18
+```
+
+Every imported row records `rate_source`, `rate_source_url`, and
+`rate_as_of`; a dated `rate_valid_until` is retained for promotions or closure
+notices. The runtime hides rows with missing provenance, expired dates, or a
+refresh older than 60 days. The small override file is a last-resort reviewed
+source for operator rates that LTA does not publish, and its URL is shown to
+users for verification.
 
 The URA catalogue is a location/capacity snapshot from the official
 [Capacity of URA Parking Places dataset](https://data.gov.sg/datasets/d_9bf8620ecfdc8a5f8f77e3f02160af5c/view).
@@ -143,6 +158,7 @@ to distinguish it from the operator's live lot count.
 Refresh the catalogues from the repository root:
 
 ```sh
+python src/data_pipeline/fetch_lta_rates.py
 python src/data_pipeline/fetch_hdb_carpark_information.py
 python src/data_pipeline/fetch_ura_carparks.py
 python src/data_pipeline/fetch_ura_parking_lots.py
@@ -157,6 +173,7 @@ python src/data_pipeline/fetch_parking_kaki_carparks.py
 python src/data_pipeline/fetch_capitaland_carparks.py
 python src/data_pipeline/fetch_official_campus_rates.py
 python src/data_pipeline/fetch_openstreetmap_carparks.py
+python src/data_pipeline/geocode_rates_carparks.py
 ```
 
 Review the generated CSV diff and run the full backend/frontend checks before
@@ -171,7 +188,11 @@ the runtime static adapter hides expired or older-than-60-day rates while
 retaining the location. The detail view shows the source and checked date when
 a tariff is available, and explicitly asks users to verify on-site when no
 current dated rate is mapped. Third-party or manually collected tariffs remain
-advisory and are labelled with their source.
+advisory and are labelled with their source and source URL. OneMap geocoding
+requires an access token; set `ONEMAP_ACCESS_TOKEN` for the preferred
+government geocoder. The reusable rate geocoder falls back to Singapore-scoped
+OpenStreetMap Nominatim only when OneMap is unavailable, labels that source,
+and reuses a prior coordinate only as a final offline fallback.
 
 The HDB information export is maintained separately from `CarparkRates.csv`.
 Refreshing it may add, remove, or correct HDB locations and parking-window

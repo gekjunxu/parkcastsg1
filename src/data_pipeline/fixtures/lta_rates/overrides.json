@@ -1,0 +1,26 @@
+[
+  {
+    "carpark": "IKEA (Alexandra)",
+    "category": "West",
+    "weekdays_rate_1": "Daily 9am-11pm: $0.06 per min; 3 hours free with same-day receipt scanned at exit (from 25 May 2026); no overnight parking",
+    "weekdays_rate_2": "-",
+    "saturday_rate": "-",
+    "sunday_publicholiday_rate": "-",
+    "rate_source": "IKEA Alexandra official store page",
+    "rate_source_url": "https://www.ikea.com/sg/en/stores/alexandra/",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  },
+  {
+    "carpark": "Pasir Ris Mall",
+    "category": "East",
+    "weekdays_rate_1": "0601-1800: 1st Hour $1.36; Every 30 mins $0.90 (inclusive of 9% GST)",
+    "weekdays_rate_2": "1801-0000: $2.67 per entry; 0001-0600: $0.46 every 15 mins (inclusive of 9% GST; 15 min grace)",
+    "saturday_rate": "0601-1800: 1st Hour $1.52; Every 30 mins $1.11; 1801-0000: $2.67 per entry; 0001-0600: $0.46 every 15 mins (inclusive of 9% GST; 15 min grace)",
+    "sunday_publicholiday_rate": "0601-1800: 1st Hour $1.52; Every 30 mins $1.11; 1801-0000: $2.67 per entry; 0001-0600: $0.46 every 15 mins (inclusive of 9% GST; 15 min grace)",
+    "rate_source": "Pasir Ris Mall official getting-here page",
+    "rate_source_url": "https://pasirrismall.com.sg/explore-pasir-ris-mall/getting-here/",
+    "rate_as_of": "2026-12-18",
+    "rate_valid_until": ""
+  }
+]

@@ -46,6 +46,7 @@ export interface NearbyCarpark {
   sunday_ph_rate: string | null
   rate_schedules?: NearbyRateSchedule[]
   rate_source?: string | null
+  rate_source_url?: string | null
   rate_as_of?: string | null
   rate_valid_until?: string | null
   free_parking: string
@@ -160,6 +161,7 @@ export function transformCarpark(raw: NearbyCarpark): Carpark {
         saturdayRate: raw.saturday_rate ?? undefined,
         sundayPhRate: raw.sunday_ph_rate ?? undefined,
         rateSource: raw.rate_source ?? undefined,
+        rateSourceUrl: raw.rate_source_url ?? undefined,
         rateAsOf: raw.rate_as_of ?? undefined,
         rateValidUntil: raw.rate_valid_until ?? undefined,
         rateSchedules: raw.rate_schedules?.map((schedule): CarparkRateSchedule => ({

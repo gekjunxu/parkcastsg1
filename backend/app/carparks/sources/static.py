@@ -57,6 +57,7 @@ class StaticCarparkSource:
             saturday_rate=rate_values.get("saturday_rate"),
             sunday_ph_rate=rate_values.get("sunday_ph_rate"),
             rate_source=rate_values.get("rate_source"),
+            rate_source_url=rate_values.get("rate_source_url"),
             rate_as_of=rate_values.get("rate_as_of"),
             rate_valid_until=rate_values.get("rate_valid_until"),
             is_central=bool(info.get("is_central", False)),
@@ -73,7 +74,13 @@ class StaticCarparkSource:
         )
         values = {field: info.get(field) for field in rate_fields}
         if not any(values.values()):
-            return {**values, "rate_source": None, "rate_as_of": None, "rate_valid_until": None}
+            return {
+                **values,
+                "rate_source": None,
+                "rate_source_url": None,
+                "rate_as_of": None,
+                "rate_valid_until": None,
+            }
 
         try:
             as_of = date.fromisoformat(str(info.get("rate_as_of", ""))[:10])
@@ -81,13 +88,29 @@ class StaticCarparkSource:
             valid_until_text = str(info.get("rate_valid_until", "") or "")
             valid_until = date.fromisoformat(valid_until_text[:10]) if valid_until_text else None
         except ValueError:
-            return {**values, "rate_source": None, "rate_as_of": None, "rate_valid_until": None}
+            return {
+                **values,
+                "rate_source": None,
+                "rate_source_url": None,
+                "rate_as_of": None,
+                "rate_valid_until": None,
+            }
 
         if age < 0 or age > 60 or (valid_until is not None and valid_until < date.today()):
-            return {field: None for field in (*rate_fields, "rate_source", "rate_as_of", "rate_valid_until")}
+            return {
+                field: None
+                for field in (
+                    *rate_fields,
+                    "rate_source",
+                    "rate_source_url",
+                    "rate_as_of",
+                    "rate_valid_until",
+                )
+            }
         return {
             **values,
             "rate_source": info.get("rate_source"),
+            "rate_source_url": info.get("rate_source_url"),
             "rate_as_of": info.get("rate_as_of"),
             "rate_valid_until": info.get("rate_valid_until"),
         }

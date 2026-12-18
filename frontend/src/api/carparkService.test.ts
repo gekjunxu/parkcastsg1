@@ -35,6 +35,7 @@ const rawCarpark: NearbyCarpark = {
   is_peak: false,
   availability_timestamp: null,
   rate_source: 'NUS official campus map',
+  rate_source_url: 'https://example.test/nus-rates',
   rate_as_of: '2026-12-18',
   rate_valid_until: null,
   rate_schedules: [{
@@ -127,6 +128,7 @@ test('maps unknown availability and walking distance without inventing a rate', 
   assert.equal(carpark.hourlyRate, Number.POSITIVE_INFINITY)
   assert.equal(carpark.availabilityUpdatedAt, undefined)
   assert.equal(carpark.rateSource, 'NUS official campus map')
+  assert.equal(carpark.rateSourceUrl, 'https://example.test/nus-rates')
   assert.equal(carpark.rateAsOf, '2026-12-18')
 })
 
@@ -136,6 +138,7 @@ test('preserves the OpenStreetMap source for location-only records', () => {
     id: 'OSM_NODE_1',
     source: 'osm',
     rate_source: null,
+    rate_source_url: null,
     rate_as_of: null,
     rate_valid_until: null,
   })

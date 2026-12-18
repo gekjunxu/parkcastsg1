@@ -385,6 +385,16 @@ export function CarparkDetailPage() {
                       value={formatRateDate(carpark.rateAsOf) ?? ''}
                     />
                   )}
+                  {carpark.rateSourceUrl && (
+                    <a
+                      className='mt-1 inline-block text-xs font-medium text-blue-700 underline'
+                      href={carpark.rateSourceUrl}
+                      target='_blank'
+                      rel='noreferrer'
+                    >
+                      Open rate source
+                    </a>
+                  )}
                   <p className='mt-2 text-xs text-blue-800'>
                     Rates can change. Please confirm the operator&apos;s signs
                     or source page before parking.
