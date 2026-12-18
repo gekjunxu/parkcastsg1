@@ -240,8 +240,11 @@ and Sentosa Cove Village; four of those sites have stable existing Parking Kaki
 rows. Beach Station is already represented separately as the maintained OSM
 `Beach Carpark` row, but has no Parking Kaki external ID for this rate overlay.
 The separate island-admission fee is not included in the carpark rate. Changi Airport's [official parking page](https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html)
-publishes the T1/Jewel general and short-term rate bands for the existing
-catalogue row; no airport entry fee is mixed into the parking rate. The current
+publishes the T1/Jewel general and short-term rate bands and the shared
+Terminal 2/3/4 rate for the existing catalogue rows; no airport entry fee is
+mixed into the parking rate. The ambiguous South Carpark row is deliberately
+left rate-unknown because the page does not identify which tariff it follows.
+The current
 [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.

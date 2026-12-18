@@ -107,6 +107,7 @@ _NYP_ID = "gp:279"
 _RP_ID = "sgcm:642"
 _SENTOSA_IDS = ("sgcm:556", "sgcm:558", "sgcm:560", "sgcm:682")
 _CHANGI_AIRPORT_ID = "yt:ZB5FKfbm-RQ"
+_CHANGI_TERMINAL_IDS = ("sgcm:436", "sgcm:922")
 _TP_ID = "gp:ChIJifceZ2o92jERFludLtKdChc"
 _SP_IDS = (
     "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
@@ -665,15 +666,24 @@ def parse_changi_airport_page(html: str, as_of: date) -> dict[str, dict[str, Any
         f"Short-term parking (B2M, B2): first 90 mins ${short_first.group(1)} "
         f"per 15 mins, then ${short_subsequent.group(1)} per 30 mins"
     )
+    values = {
+        "weekdays_rate_1": rate,
+        "weekdays_rate_2": None,
+        "saturday_rate": rate,
+        "sunday_ph_rate": rate,
+        "rate_source": CHANGI_AIRPORT_RATE_SOURCE,
+        "rate_as_of": as_of.isoformat(),
+    }
+    terminal_rate = "Terminal 2/3/4: $0.65 per 15 mins block"
+    terminal_values = {
+        **values,
+        "weekdays_rate_1": terminal_rate,
+        "saturday_rate": terminal_rate,
+        "sunday_ph_rate": terminal_rate,
+    }
     return {
-        _CHANGI_AIRPORT_ID: {
-            "weekdays_rate_1": rate,
-            "weekdays_rate_2": None,
-            "saturday_rate": rate,
-            "sunday_ph_rate": rate,
-            "rate_source": CHANGI_AIRPORT_RATE_SOURCE,
-            "rate_as_of": as_of.isoformat(),
-        }
+        _CHANGI_AIRPORT_ID: values,
+        **{external_id: terminal_values for external_id in _CHANGI_TERMINAL_IDS},
     }
 
 

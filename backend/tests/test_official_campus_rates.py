@@ -187,6 +187,8 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:560",
             "sgcm:682",
             "yt:ZB5FKfbm-RQ",
+            "sgcm:436",
+            "sgcm:922",
             "gp:ChIJifceZ2o92jERFludLtKdChc",
             "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
             "gp:ChIJ9zuSNAAb2jERxYbERD1shyQ",
@@ -312,6 +314,14 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["saturday_rate"], rate)
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["sunday_ph_rate"], rate)
         self.assertEqual(overrides["yt:ZB5FKfbm-RQ"]["rate_source"], "Changi Airport official parking page")
+        self.assertEqual(
+            overrides["sgcm:436"]["weekdays_rate_1"],
+            "Terminal 2/3/4: $0.65 per 15 mins block",
+        )
+        self.assertEqual(
+            overrides["sgcm:922"]["sunday_ph_rate"],
+            "Terminal 2/3/4: $0.65 per 15 mins block",
+        )
 
     def test_changi_parser_accepts_current_page_without_colons_after_rate_labels(self):
         overrides = parse_changi_airport_page(CHANGI_AIRPORT_CURRENT_PAGE, self.AS_OF)
