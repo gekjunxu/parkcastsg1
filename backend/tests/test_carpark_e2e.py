@@ -50,6 +50,9 @@ class CarparkEndToEndTests(unittest.TestCase):
             "PK_SGCM_851": ("The Seletar Mall official getting-here page", "$1.50"),
             "PK_SGCM_1184": ("The Woodleigh Mall official visit page", "$1.55"),
             "PK_SGCM_852": ("KINEX official getting-here page", "$1.80"),
+            "PK_SGCM_259": ("SingPost Centre official amenities page", "$1.90"),
+            "PK_SGCM_302": ("Thomson Plaza official amenities page", "$1.40"),
+            "PK_SGCM_728": ("The Clementi Mall official visit page", "$1.70"),
         }
 
         with TestClient(app) as client:

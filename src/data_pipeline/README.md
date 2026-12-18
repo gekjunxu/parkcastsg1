@@ -40,10 +40,10 @@ database pipeline.
   duplicate locations. It fails closed when a page or stable target changes.
 - `fetch_official_mall_rates.py`: downloads maintained official Singapore
   tariff pages for PLQ, Waterway Point, NEX, Hillion Mall, The Seletar Mall,
-  The Woodleigh Mall, and KINEX, then overlays rates onto existing Parking
-  Kaki IDs. It handles Waterway Point's client-rendered JSON rate block,
-  records the exact source URL and refresh date, and fails closed when a page
-  or stable target changes.
+  The Woodleigh Mall, KINEX, SingPost Centre, Thomson Plaza, and The Clementi
+  Mall, then overlays rates onto existing Parking Kaki IDs. It handles
+  Waterway Point's client-rendered JSON rate block, records the exact source
+  URL and refresh date, and fails closed when a page or stable target changes.
 - `fetch_official_venue_rates.py`: parses the maintained Gardens by the Bay
   parking page and The Kallang's current official getting-here guide, then
   overlays their rates onto existing Parking Kaki and OpenStreetMap records.
@@ -155,11 +155,14 @@ Point](https://www.waterwaypoint.com.sg/visit),
 Mall](https://www.hillionmall.com.sg/mall-information/parking-information/),
 [The Seletar Mall](https://theseletarmall.com.sg/explore-the-seletar-mall/getting-here/),
 [The Woodleigh Mall](https://thewoodleighmall.com/visit), and
-[KINEX](https://kinex.com.sg/getting_here). These pages are read at refresh
+[KINEX](https://kinex.com.sg/getting_here), [SingPost
+Centre](https://www.singpostcentre.com/amenities/), [Thomson
+Plaza](https://www.thomsonplaza.com.sg/mall-info/amenities/), and [The Clementi
+Mall](https://theclementimall.com/visit-us/). These pages are read at refresh
 time, rather than copied from an aggregator; the source link and checked date
 are shown with the rate so users can verify the entrance sign. The Seletar Mall
-page does not publish a public-holiday rule, so that field says so explicitly
-instead of assuming its Friday-to-Sunday rate applies to public holidays.
+page does not publish a public-holiday rule, and The Clementi Mall does not
+publish a grace period, so those fields say so explicitly instead of guessing.
 
 The LTA catalogue also uses a few shorter display names. The rate lookup keeps
 these mappings explicit and conservative: `Hilton Orchard` → `Hilton Singapore

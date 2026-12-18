@@ -12,6 +12,9 @@ try:
         NEX_ID,
         PLQ_IDS,
         SELETAR_MALL_ID,
+        SINGPOST_CENTRE_ID,
+        THOMSON_PLAZA_ID,
+        CLEMENTI_MALL_ID,
         WATERWAY_POINT_ID,
         WOODLEIGH_MALL_ID,
         apply_official_mall_rates,
@@ -20,6 +23,9 @@ try:
         parse_kinex_page,
         parse_nex_page,
         parse_plq_page,
+        parse_singpost_centre_page,
+        parse_thomson_plaza_page,
+        parse_clementi_mall_page,
         parse_seletar_mall_page,
         parse_waterway_point_page,
         parse_woodleigh_mall_page,
@@ -147,6 +153,52 @@ KINEX_PAGE = """
 <p>EV Charging Stations</p>
 """
 
+SINGPOST_CENTRE_PAGE = """
+<h1>Amenities</h1>
+<h2>Carpark rates</h2>
+<p>Mon - Fri:</p>
+<p>6.00am to 5.59pm: $1.90 for first hour;</p>
+<p>$1.00 for subsequent half hour or part thereof</p>
+<p>6.00pm to 5.59am (the next day): $3.00 per entry</p>
+<p>Sat :</p>
+<p>6.00am to 12.59pm: $1.90 for first hour;</p>
+<p>$1.00 for subsequent half hour or part thereof</p>
+<p>1.00pm to 5.59am (the next day): $3.00 per entry</p>
+<p>Sun &amp; Public Holidays:</p>
+<p>6.00am to 5.59am (the next day): $3.00 per entry</p>
+<p>Motorcycle: $1.40 per entry all day</p>
+<p>Grace Period: 10 minutes for all vehicles</p>
+"""
+
+THOMSON_PLAZA_PAGE = """
+<h1>Thomson Plaza</h1>
+<h2>Carpark Charges</h2>
+<p>For Cars</p>
+<p>Hourly Parking - 10 Minutes Grace Period</p>
+<p>Monday to Friday</p>
+<p>7.00 am - 11.59 pm</p>
+<p>$1.40 for 1st hour (excl. GST)</p>
+<p>$0.70 for subsequent 1/2 hour (excl. GST)</p>
+<p>Saturday, Sunday &amp; Public Holiday</p>
+<p>7.00 am - 11.59 pm</p>
+<p>$1.50 for 1st hour (excl. GST)</p>
+<p>$0.75 for subsequent 1/2 hour (excl. GST)</p>
+<p>Monday to Sunday &amp; PH</p>
+<p>12.00 am - 6.59 am</p>
+<p>$5.00 per entry (excl. GST)</p>
+<p>For Motorcycle</p>
+"""
+
+CLEMENTI_MALL_PAGE = """
+<h1>Visit Us - The Clementi Mall</h1>
+<h2>Parking Charges</h2>
+<p>All vehicles (except motorcycles)</p>
+<p>1st hour or part thereof: $1.70</p>
+<p>Every subsequent 1/2 hr or part thereof: $0.85</p>
+<p>Motorcycle</p>
+<p>Per entry: $1.70</p>
+"""
+
 
 class OfficialMallRateTests(unittest.TestCase):
     def setUp(self):
@@ -205,6 +257,26 @@ class OfficialMallRateTests(unittest.TestCase):
         )
         self.assertEqual(kinex["sunday_ph_rate"], kinex["weekdays_rate_1"])
 
+        singpost = parse_singpost_centre_page(SINGPOST_CENTRE_PAGE, AS_OF)[SINGPOST_CENTRE_ID]
+        self.assertEqual(
+            singpost["weekdays_rate_1"],
+            "Mon-Fri 0600-1759: $1.90 first hour; $1.00 per 30 minutes; 1800-0559: $3.00 per entry; 10-min grace",
+        )
+        self.assertIn("Sat 0600-1259", singpost["saturday_rate"])
+        self.assertEqual(singpost["sunday_ph_rate"], "Sun/PH 0600-0559: $3.00 per entry; 10-min grace")
+
+        thomson = parse_thomson_plaza_page(THOMSON_PLAZA_PAGE, AS_OF)[THOMSON_PLAZA_ID]
+        self.assertIn("$1.40 first hour", thomson["weekdays_rate_1"])
+        self.assertIn("$5.00 per entry", thomson["weekdays_rate_1"])
+        self.assertIn("excl. GST", thomson["saturday_rate"])
+
+        clementi = parse_clementi_mall_page(CLEMENTI_MALL_PAGE, AS_OF)[CLEMENTI_MALL_ID]
+        self.assertEqual(
+            clementi["weekdays_rate_1"],
+            "Daily: $1.70 first hour; $0.85 per 30 minutes; grace not published",
+        )
+        self.assertEqual(clementi["saturday_rate"], clementi["weekdays_rate_1"])
+
     def test_waterway_parser_reads_official_client_rendered_rate_metadata(self):
         waterway = parse_waterway_point_page(WATERWAY_POINT_METADATA_PAGE, AS_OF)[WATERWAY_POINT_ID]
 
@@ -224,6 +296,9 @@ class OfficialMallRateTests(unittest.TestCase):
                 "seletar_mall": SELETAR_MALL_PAGE,
                 "woodleigh_mall": WOODLEIGH_MALL_PAGE,
                 "kinex": KINEX_PAGE,
+                "singpost_centre": SINGPOST_CENTRE_PAGE,
+                "thomson_plaza": THOMSON_PLAZA_PAGE,
+                "clementi_mall": CLEMENTI_MALL_PAGE,
             },
             AS_OF,
         )
@@ -237,6 +312,9 @@ class OfficialMallRateTests(unittest.TestCase):
                 SELETAR_MALL_ID,
                 WOODLEIGH_MALL_ID,
                 KINEX_ID,
+                SINGPOST_CENTRE_ID,
+                THOMSON_PLAZA_ID,
+                CLEMENTI_MALL_ID,
             },
         )
         self.assertTrue(all(values["rate_source_url"].startswith("https://") for values in overrides.values()))
@@ -281,6 +359,10 @@ class OfficialMallRateTests(unittest.TestCase):
         self.assertEqual(
             rows[WATERWAY_POINT_ID]["rate_source_url"],
             "https://www.waterwaypoint.com.sg/visit",
+        )
+        self.assertEqual(
+            rows[SINGPOST_CENTRE_ID]["rate_source_url"],
+            "https://www.singpostcentre.com/amenities/",
         )
 
 

@@ -321,7 +321,7 @@ PK_SGCM_244,sgcm:244,Shangri-La Hotel,Orange Grove Road,1.311164,103.826782,0,,,
 PK_SGCM_251,sgcm:251,Singapore Institute of Architects (SIA),Neil Road,1.278885,103.842323,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_252,sgcm:252,Siglap Centre,Siglap Road,1.312529,103.923187,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_257,sgcm:257,Singapore General Hospital (SGH),Hospital Drive,1.279789,103.835602,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
-PK_SGCM_259,sgcm:259,SingPost Centre,Eunos Road 8,1.318885,103.894447,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
+PK_SGCM_259,sgcm:259,SingPost Centre,Eunos Road 8,1.318885,103.894447,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Fri 0600-1759: $1.90 first hour; $1.00 per 30 minutes; 1800-0559: $3.00 per entry; 10-min grace,,Sat 0600-1259: $1.90 first hour; $1.00 per 30 minutes; 1300-0559: $3.00 per entry; 10-min grace,Sun/PH 0600-0559: $3.00 per entry; 10-min grace,SingPost Centre official amenities page,2026-12-18,2026-09-29T07:02:52Z,https://www.singpostcentre.com/amenities/
 PK_SGCM_26,sgcm:26,Oriental Plaza,New Bridge Road,1.281841,103.84201,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_263,sgcm:263,South Point,Cantonment Road,1.273514,103.841202,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_265,sgcm:265,Springleaf Tower,Anson Road,1.27525,103.84623,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
@@ -340,7 +340,7 @@ PK_SGCM_292,sgcm:292,Textile Centre,Jalan Sultan,1.303876,103.861488,0,,,NO,WHOL
 PK_SGCM_30,sgcm:30,NTUC Income Tampines Point,Tampines Central 6,1.352638,103.942528,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_300,sgcm:300,The Riverwalk,Upper Circular Road,1.288704,103.84864,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_301,sgcm:301,Thomson Medical Centre,Thomson Road,1.325332,103.841446,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
-PK_SGCM_302,sgcm:302,Thomson Plaza,Upper Thomson Road,1.354664,103.830963,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
+PK_SGCM_302,sgcm:302,Thomson Plaza,Upper Thomson Road,1.354664,103.830963,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Fri 0700-2359: $1.40 first hour; $0.70 per 30 minutes; 0000-0659: $5.00 per entry; 10-min grace; rates excl. GST,,Sat/Sun/PH 0700-2359: $1.50 first hour; $0.75 per 30 minutes; 0000-0659: $5.00 per entry; 10-min grace; rates excl. GST,Sat/Sun/PH 0700-2359: $1.50 first hour; $0.75 per 30 minutes; 0000-0659: $5.00 per entry; 10-min grace; rates excl. GST,Thomson Plaza official amenities page,2026-12-18,2026-09-29T07:02:52Z,https://www.thomsonplaza.com.sg/mall-info/amenities/
 PK_SGCM_304,sgcm:304,Tong Eng Building,Cecil Street,1.28091,103.849403,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_305,sgcm:305,Hotel Jen at Tanglin,Cuscaden Road,1.304265,103.823891,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_306,sgcm:306,Tristar Complex (Inn S'pore),Geylang Road,1.315612,103.897568,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
@@ -600,7 +600,7 @@ PK_SGCM_716,sgcm:716,Park Regis Singapore,Merchant Road,1.28815,103.844559,0,,,N
 PK_SGCM_717,sgcm:717,Chevron House,Raffles Place,1.28412,103.851776,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_721,sgcm:721,Bestway Building,Prince Edward Road,1.274035,103.847748,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_723,sgcm:723,NTU Car Park (ADM),Nanyang Avenue,1.345524,103.685318,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Mon-Sat 0700-2229: $0.020 per minute,Mon-Sat 0000-0659: $0.010 per minute capped at $5; Mon-Sat 2230-2359: $0.010 per minute capped at $5,,Not published for public (resident zone only),NTU official car park information,2026-12-18,2026-09-29T07:02:52Z,https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information
-PK_SGCM_728,sgcm:728,The Clementi Mall,Commonwealth Avenue West,1.315059,103.764954,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
+PK_SGCM_728,sgcm:728,The Clementi Mall,Commonwealth Avenue West,1.315059,103.764954,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,Daily: $1.70 first hour; $0.85 per 30 minutes; grace not published,,Daily: $1.70 first hour; $0.85 per 30 minutes; grace not published,Daily: $1.70 first hour; $0.85 per 30 minutes; grace not published,The Clementi Mall official visit page,2026-12-18,2026-09-29T07:02:52Z,https://theclementimall.com/visit-us/
 PK_SGCM_73,sgcm:73,Joo Chiat Complex,Joo Chiat Road,1.315875,103.898399,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_734,sgcm:734,Craig Place,Craig Road,1.278041,103.8423,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
 PK_SGCM_735,sgcm:735,Seah Im Carpark,Seah Im Road,1.267288,103.818344,0,,,NO,WHOLE DAY,CAR PARK,NO,NO,,,,,,,2026-09-29T07:02:52Z,
