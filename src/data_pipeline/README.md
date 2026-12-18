@@ -30,7 +30,7 @@ database pipeline.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
   for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa,
   Changi Airport, Temasek Polytechnic, Singapore Polytechnic, Leisure Park
-  Kallang, and Marina Bay Sands, then overlays rates onto matching Parking Kaki IDs without creating
+  Kallang, Marina Bay Sands, and Mandai Wildlife Reserve, then overlays rates onto matching Parking Kaki IDs without creating
   duplicate locations. It fails closed when a page or stable target changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
@@ -281,6 +281,11 @@ Marina Bay Sands' maintained [parking page](https://www.marinabaysands.com/compa
 publishes the current self-parking hourly and 24-hour maximum charges; the
 importer maps those terms onto the existing `sgcm:704` row and leaves valet and
 member-only rates out of the public self-parking schedule.
+Mandai Wildlife Reserve's maintained [getting-around page](https://www.mandai.com/en/plan-your-visit/getting-to-and-around/getting-around-mandai-wildlife-reserve.html)
+publishes the shared WEST/EAST car tariff; the importer maps it onto the
+existing `sgcm:1235` WEST and `sgcm:422` Singapore Zoo/Night Safari rows. The
+nearby Mandai Orchid Garden row remains rate-unknown because the official page
+does not identify it as one of those two carparks.
 
 ITE's maintained [College Central](https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/),
 [College East](https://www.ite.edu.sg/about-ite/colleges/college-east/locate-us/),

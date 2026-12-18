@@ -11,6 +11,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_changi_airport_page,
     parse_leisure_park_page,
     parse_marina_bay_sands_page,
+    parse_mandai_page,
     parse_lasalle_page,
     parse_nafa_page,
     parse_nie_page,
@@ -174,6 +175,23 @@ MARINA_BAY_SANDS_PAGE = """
 </table>
 """
 
+MANDAI_PAGE = """
+<h1>Getting Around Mandai Wildlife Reserve</h1>
+<h2>Mandai Wildlife WEST Carpark</h2>
+<p>For guest visiting Bird Paradise and Rainforest Wild Adventure WEST.</p>
+<h2>Mandai Wildlife EAST Carpark</h2>
+<p>For guest visiting Singapore Zoo, River Wonders and Night Safari.</p>
+<h2>View parking rates at WEST and EAST Carpark</h2>
+<p>Parking Rates for Cars &amp; Goods/Service Vehicles</p>
+<ul>
+  <li>S$3 for first hour (inclusive of 20-minute grace period)</li>
+  <li>S$2/hour for every additional hour or part thereof</li>
+  <li>S$10/entry for maximum parking charge</li>
+</ul>
+<h2>View parking rates at Mandai Rainforest Resort</h2>
+<p>S$5 for first hour and S$2.50/hour thereafter.</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -213,6 +231,8 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:922",
             "sgcm:528",
             "sgcm:704",
+            "sgcm:1235",
+            "sgcm:422",
             "gp:ChIJifceZ2o92jERFludLtKdChc",
             "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
             "gp:ChIJ9zuSNAAb2jERxYbERD1shyQ",
@@ -234,6 +254,10 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertEqual(
             rows["sgcm:704"]["rate_source_url"],
             "https://www.marinabaysands.com/company-information/parking-at-marina-bay-sands.html",
+        )
+        self.assertEqual(
+            rows["sgcm:1235"]["rate_source_url"],
+            "https://www.mandai.com/en/plan-your-visit/getting-to-and-around/getting-around-mandai-wildlife-reserve.html",
         )
 
     def test_ntu_parser_maps_public_zones_and_one_north(self):
@@ -430,6 +454,17 @@ class OfficialCampusRateTests(unittest.TestCase):
             "Marina Bay Sands official parking page",
         )
 
+    def test_mandai_parser_maps_shared_west_east_tariff(self):
+        overrides = parse_mandai_page(MANDAI_PAGE, self.AS_OF)
+        schedule = overrides["sgcm:1235"]["weekdays_rate_1"]
+
+        self.assertEqual(
+            schedule,
+            "Daily 0000-2359: 20-min grace; $3 first hour; $2 per additional hour; max $10 per entry",
+        )
+        self.assertEqual(overrides["sgcm:422"]["sunday_ph_rate"], schedule)
+        self.assertEqual(overrides["sgcm:422"]["rate_source"], "Mandai Wildlife Reserve official getting-around page")
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -446,6 +481,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "sp": SP_PAGE,
                 "leisure_park": LEISURE_PARK_PAGE,
                 "marina_bay_sands": MARINA_BAY_SANDS_PAGE,
+                "mandai": MANDAI_PAGE,
             },
             self.AS_OF,
         )

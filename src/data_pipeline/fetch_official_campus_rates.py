@@ -41,6 +41,7 @@ TP_URL = "https://www.tp.edu.sg/about-tp/getting-to-tp.html"
 SP_URL = "https://www.sp.edu.sg/student-life/annual-events/graduation/graduation-day"
 LEISURE_PARK_URL = "https://leisurepark.com.sg/about-us/"
 MARINA_BAY_SANDS_URL = "https://www.marinabaysands.com/company-information/parking-at-marina-bay-sands.html"
+MANDAI_URL = "https://www.mandai.com/en/plan-your-visit/getting-to-and-around/getting-around-mandai-wildlife-reserve.html"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -58,6 +59,7 @@ TP_RATE_SOURCE = "Temasek Polytechnic official getting-to-TP page"
 SP_RATE_SOURCE = "Singapore Polytechnic official graduation page"
 LEISURE_PARK_RATE_SOURCE = "Leisure Park Kallang official about-us page"
 MARINA_BAY_SANDS_RATE_SOURCE = "Marina Bay Sands official parking page"
+MANDAI_RATE_SOURCE = "Mandai Wildlife Reserve official getting-around page"
 
 _PAGE_KEYS = (
     "ntu",
@@ -73,6 +75,7 @@ _PAGE_KEYS = (
     "sp",
     "leisure_park",
     "marina_bay_sands",
+    "mandai",
 )
 _PAGE_URLS = {
     "ntu": NTU_URL,
@@ -88,6 +91,7 @@ _PAGE_URLS = {
     "sp": SP_URL,
     "leisure_park": LEISURE_PARK_URL,
     "marina_bay_sands": MARINA_BAY_SANDS_URL,
+    "mandai": MANDAI_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -130,6 +134,7 @@ _SP_IDS = (
 )
 _LEISURE_PARK_ID = "sgcm:528"
 _MARINA_BAY_SANDS_ID = "sgcm:704"
+_MANDAI_IDS = ("sgcm:1235", "sgcm:422")
 
 
 class _PageParser(HTMLParser):
@@ -852,6 +857,56 @@ def parse_marina_bay_sands_page(html: str, as_of: date) -> dict[str, dict[str, A
     }
 
 
+def parse_mandai_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse Mandai Wildlife Reserve's shared WEST/EAST car tariff."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    if "mandai wildlife west carpark" not in lowered or "mandai wildlife east carpark" not in lowered:
+        raise ValueError("Mandai page is missing the WEST/EAST carpark markers")
+
+    section_match = re.search(
+        r"view\s+parking\s+rates\s+at\s+west\s+and\s+east\s+carpark"
+        r"(?P<section>.*?)(?:view\s+parking\s+rates\s+at\s+mandai\s+rainforest\s+resort|$)",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    section = section_match.group("section") if section_match else plain_text
+    first_hour = re.search(
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s+for\s+first\s+hour.*?"
+        r"inclusive\s+of\s+([0-9]+)[ -]minute\s+grace",
+        section,
+        flags=re.IGNORECASE,
+    )
+    additional = re.search(
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*hour\s+for\s+every\s+additional\s+hour\s+or\s+part\s+thereof",
+        section,
+        flags=re.IGNORECASE,
+    )
+    maximum = re.search(
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*entry\s+for\s+maximum\s+parking\s+charge",
+        section,
+        flags=re.IGNORECASE,
+    )
+    if first_hour is None or additional is None or maximum is None:
+        raise ValueError("Mandai page is missing the WEST/EAST car tariff")
+
+    schedule = (
+        f"Daily 0000-2359: {first_hour.group(2)}-min grace; "
+        f"${first_hour.group(1)} first hour; "
+        f"${additional.group(1)} per additional hour; "
+        f"max ${maximum.group(1)} per entry"
+    )
+    values = {
+        "weekdays_rate_1": schedule,
+        "weekdays_rate_2": None,
+        "saturday_rate": schedule,
+        "sunday_ph_rate": schedule,
+        "rate_source": MANDAI_RATE_SOURCE,
+        "rate_as_of": as_of.isoformat(),
+    }
+    return {external_id: dict(values) for external_id in _MANDAI_IDS}
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -874,6 +929,7 @@ def build_official_campus_rates(
         ("sp", parse_sp_page(pages["sp"], as_of)),
         ("leisure_park", parse_leisure_park_page(pages["leisure_park"], as_of)),
         ("marina_bay_sands", parse_marina_bay_sands_page(pages["marina_bay_sands"], as_of)),
+        ("mandai", parse_mandai_page(pages["mandai"], as_of)),
     )
     for page_key, parsed in parsed_pages:
         for values in parsed.values():

@@ -74,6 +74,7 @@ class CarparkEndToEndTests(unittest.TestCase):
             smu_response = client.get(f"/api/v1/carparks/SMU_{smu_id}")
             nus_response = client.get(f"/api/v1/carparks/NUS_{nus_id}")
             parking_kaki_response = client.get(f"/api/v1/carparks/PK_{parking_kaki_id}")
+            mandai_response = client.get("/api/v1/carparks/PK_SGCM_1235")
             osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
             suss_response = client.get(f"/api/v1/carparks/SUSS_{suss_id}")
             sim_response = client.get(f"/api/v1/carparks/SIM_{sim_id}")
@@ -84,6 +85,7 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(smu_response.status_code, 200)
         self.assertEqual(nus_response.status_code, 200)
         self.assertEqual(parking_kaki_response.status_code, 200)
+        self.assertEqual(mandai_response.status_code, 200)
         self.assertEqual(osm_response.status_code, 200)
         self.assertEqual(suss_response.status_code, 200)
         self.assertEqual(sim_response.status_code, 200)
@@ -97,6 +99,12 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(smu_response.json()["source"], "smu")
         self.assertEqual(nus_response.json()["source"], "nus")
         self.assertEqual(parking_kaki_response.json()["source"], "parkingkaki")
+        self.assertEqual(mandai_response.json()["source"], "parkingkaki")
+        self.assertEqual(
+            mandai_response.json()["rate_source"],
+            "Mandai Wildlife Reserve official getting-around page",
+        )
+        self.assertIn("$3 first hour", mandai_response.json()["weekdays_rate_1"])
         self.assertEqual(osm_response.json()["source"], "osm")
         self.assertEqual(suss_response.json()["source"], "suss")
         self.assertEqual(sim_response.json()["source"], "sim")
