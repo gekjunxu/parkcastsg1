@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the five official pages directly and uses today's date as
+refresh downloads the six official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -33,6 +33,7 @@ SUTD_URL = "https://www.sutd.edu.sg/contact-us/directions-to-sutd/"
 LASALLE_URL = "https://www.lasalle.edu.sg/campuses/mcnally-campus/"
 NIE_URL = "https://www.ntu.edu.sg/nie/about-us/campus-facilities/car-parks"
 NAFA_URL = "https://www.nafa.edu.sg/campus-facilities"
+NYP_URL = "https://www.nyp.edu.sg/visit"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -42,14 +43,16 @@ SUTD_RATE_SOURCE = "SUTD official directions and parking charges"
 LASALLE_RATE_SOURCE = "LASALLE official McNally Campus page"
 NIE_RATE_SOURCE = "NIE official car parks page"
 NAFA_RATE_SOURCE = "NAFA official campus facilities page"
+NYP_RATE_SOURCE = "NYP official visit page"
 
-_PAGE_KEYS = ("ntu", "sutd", "lasalle", "nie", "nafa")
+_PAGE_KEYS = ("ntu", "sutd", "lasalle", "nie", "nafa", "nyp")
 _PAGE_URLS = {
     "ntu": NTU_URL,
     "sutd": SUTD_URL,
     "lasalle": LASALLE_URL,
     "nie": NIE_URL,
     "nafa": NAFA_URL,
+    "nyp": NYP_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -73,6 +76,7 @@ _NTU_ONE_NORTH_ID = "sgcm:1232"
 _NIE_ZONE1_IDS = ("gp:43",)
 _NIE_ZONE2_IDS = ("gp:44", "gp:45", "gp:47")
 _NAFA_ID = "mot:nanyang-academy-of-fine-arts-nafa"
+_NYP_ID = "gp:279"
 
 
 class _PageParser(HTMLParser):
@@ -416,6 +420,63 @@ def parse_nafa_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
     }
 
 
+def _nyp_time_window(text: str) -> tuple[str, str] | None:
+    match = re.search(
+        r"(?:from|between)\s+(\d{1,2})\s*(am|pm)\s*(?:to|and|-)\s*"
+        r"(\d{1,2})(?:[.:](\d{2}))?\s*(am|pm)",
+        text,
+        flags=re.IGNORECASE,
+    )
+    if not match:
+        return None
+
+    def to_minutes(hour_text: str, meridiem: str, minute_text: str | None) -> int:
+        hour = int(hour_text) % 12
+        if meridiem.lower() == "pm":
+            hour += 12
+        return hour * 60 + int(minute_text or "00")
+
+    start = to_minutes(match.group(1), match.group(2), None)
+    end = to_minutes(match.group(3), match.group(5), match.group(4))
+    return f"{start // 60:02d}{start % 60:02d}", f"{end // 60:02d}{end % 60:02d}"
+
+
+def parse_nyp_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse NYP's maintained visitor tariff for its existing catalogue row."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in (
+        "carpark charges",
+        "sundays and public holidays",
+        "no overnight parking",
+    ):
+        if marker not in lowered:
+            raise ValueError(f"NYP page is missing expected marker: {marker}")
+
+    amount = re.search(
+        r"\$\s*([0-9]+(?:\.[0-9]+)?)\s+per\s+half\s+hour",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    window = _nyp_time_window(plain_text)
+    if amount is None or window is None:
+        raise ValueError("NYP page is missing the visitor rate or published operating window")
+
+    start, end = window
+    weekday_schedule = f"Mon-Sat {start}-{end}: ${amount.group(1)} per 30 mins"
+    sunday_schedule = f"{start}-{end}: Free parking"
+    return {
+        _NYP_ID: {
+            "weekdays_rate_1": weekday_schedule,
+            "weekdays_rate_2": None,
+            "saturday_rate": None,
+            "sunday_ph_rate": sunday_schedule,
+            "rate_source": NYP_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
@@ -430,6 +491,7 @@ def build_official_campus_rates(
         parse_lasalle_page(pages["lasalle"], as_of),
         parse_nie_page(pages["nie"], as_of),
         parse_nafa_page(pages["nafa"], as_of),
+        parse_nyp_page(pages["nyp"], as_of),
     ):
         overlap = set(overrides).intersection(parsed)
         if overlap:

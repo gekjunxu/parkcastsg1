@@ -11,6 +11,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_lasalle_page,
     parse_nafa_page,
     parse_nie_page,
+    parse_nyp_page,
     parse_ntu_page,
     parse_sutd_page,
 )
@@ -77,6 +78,17 @@ NAFA_PAGE = """
 <p>Time: 10pm to 6.59am (next day) Rate: S$2.40 per entry</p>
 """
 
+NYP_PAGE = """
+<h1>Visit Nanyang Polytechnic</h1>
+<p>Visitors are recommended to park at Carpark 5.</p>
+<h2>Carpark Charges</h2>
+<p>Cars: $0.60 per half hour.</p>
+<p>A grace period of 15 minutes is given.</p>
+<p>Charges apply through Mondays to Saturdays.</p>
+<p>On Sundays and public holidays, parking is free between 7 am and 10.30pm.</p>
+<p>No overnight parking is allowed.</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -105,6 +117,7 @@ class OfficialCampusRateTests(unittest.TestCase):
             "gp:45",
             "gp:47",
             "mot:nanyang-academy-of-fine-arts-nafa",
+            "gp:279",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -173,6 +186,17 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertIn("2200-0659: $2.40 per entry", schedule)
         self.assertEqual(overrides["mot:nanyang-academy-of-fine-arts-nafa"]["sunday_ph_rate"], schedule)
 
+    def test_nyp_parser_maps_weekday_and_sunday_rates(self):
+        overrides = parse_nyp_page(NYP_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["gp:279"]["weekdays_rate_1"],
+            "Mon-Sat 0700-2230: $0.60 per 30 mins",
+        )
+        self.assertEqual(overrides["gp:279"]["sunday_ph_rate"], "0700-2230: Free parking")
+        self.assertEqual(overrides["gp:279"]["rate_source"], "NYP official visit page")
+        self.assertEqual(overrides["gp:279"]["rate_as_of"], "2026-12-18")
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -181,6 +205,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "lasalle": LASALLE_PAGE,
                 "nie": NIE_PAGE,
                 "nafa": NAFA_PAGE,
+                "nyp": NYP_PAGE,
             },
             self.AS_OF,
         )
