@@ -10,6 +10,15 @@ database pipeline.
   LTA lookup CSV.
 - `fetch_ura_carparks.py`: downloads URA parking-place capacity and writes new
   car-capable URA records not already present in the LTA lookup.
+- `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
+  catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
+  converts SVY21 coordinates, and removes locations already covered by the
+  bundled catalogues.
+- `fetch_nparks_carparks.py`: downloads the maintained [NParks Park Facilities
+  feed](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view)
+  and [Parks feed](https://data.gov.sg/datasets/d_0542d48f0991541706b58059381a6eca/view),
+  clusters lot-level carpark points into site-level records, and removes
+  locations already covered by the bundled catalogues.
 - `geocode_rates_carparks.py`: geocodes rate-catalogue entries that are not in
   the HDB or LTA datasets.
 - `generate_coords.py`: converts HDB SVY21 coordinates to WGS84.
@@ -38,6 +47,28 @@ locations cannot silently attach an old rate. URA also provides a live
 `Car_Park_Availability` API, which requires a URA access key and daily token.
 When `URA_API_KEY` is configured, the runtime adapter uses that feed; otherwise
 the application exposes these records with unknown availability.
+
+## Maintained supplemental sources
+
+The JTC and NParks feeds are Singapore-only government datasets under the Open
+Data Licence. They do not publish monetary tariffs, so their generated records
+never inherit text from `CarparkRates.csv`; the UI shows rate unavailable rather
+than guessing an old rate. JTC records have no published capacity. NParks'
+carpark points correspond to lot-level records, so the refresh script groups
+nearby points into site-level records and retains the point count as indicative
+capacity. The matching [NParks Car Park Lots dataset](https://data.gov.sg/datasets/d_d5594e4c43e838380155f05f53f58567/view)
+is useful for source review but is not shipped as thousands of raw map markers.
+
+Refresh both catalogues from the repository root:
+
+```sh
+python src/data_pipeline/fetch_jtc_carparks.py
+python src/data_pipeline/fetch_nparks_carparks.py
+```
+
+Review the generated CSV diff and run the full backend/frontend checks before
+committing. The refresh scripts use a 40-metre duplicate guard against the
+existing HDB, LTA, URA, supplemental, and (for NParks) JTC locations.
 
 ## Verified rate corrections
 

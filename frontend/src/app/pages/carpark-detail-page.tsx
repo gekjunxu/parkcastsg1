@@ -292,7 +292,11 @@ export function CarparkDetailPage() {
                     ? 'Live API from LTA DataMall'
                     : carpark.source === 'ura'
                       ? 'URA parking capacity catalogue'
-                      : 'Live API from data.gov.sg'}
+                      : carpark.source === 'jtc'
+                        ? 'JTC maintained parking catalogue'
+                        : carpark.source === 'nparks'
+                          ? 'NParks maintained parking catalogue'
+                          : 'Live API from data.gov.sg'}
                 </p>
               </>
             )}

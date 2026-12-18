@@ -74,3 +74,56 @@ test('searches a destination, opens a carpark, and shows static availability hon
   await expect(page.getByRole('heading', { name: 'Pasir Ris Mall' })).toBeVisible()
   await expect(page.getByText('Availability not tracked')).toBeVisible()
 })
+
+test('keeps maintained static agency rates honest', async ({ page }) => {
+  const rawNparksCarpark = {
+    id: 'NPARKS_TEST',
+    name: 'NParks Example Park Carpark',
+    address: 'NParks Example Park Carpark',
+    lat: 1.3,
+    lng: 103.8,
+    available_lots: 0,
+    total_lots: 120,
+    lot_types: [],
+    crowd_level: 'unknown',
+    is_sheltered: false,
+    distance: 100,
+    night_parking: null,
+    car_park_type: 'SURFACE CAR PARK',
+    source: 'nparks',
+    weekdays_rate_1: null,
+    weekdays_rate_2: null,
+    saturday_rate: null,
+    sunday_ph_rate: null,
+    free_parking: 'NO',
+    short_term_parking: 'WHOLE DAY',
+    is_central: false,
+    is_peak: false,
+    availability_timestamp: null,
+  }
+
+  await page.route('**/api/v1/weather*', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        area: 'Example',
+        forecast: 'Fair',
+        is_raining: false,
+        valid_period: '10am–12pm',
+      }),
+    })
+  })
+  await page.route('**/api/v1/carparks/NPARKS_TEST*', async route => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify(rawNparksCarpark),
+    })
+  })
+
+  await page.goto('/carpark/NPARKS_TEST')
+  await expect(page.getByRole('heading', { name: 'NParks Example Park Carpark' })).toBeVisible()
+  await expect(page.getByText('Availability not tracked')).toBeVisible()
+  await expect(page.getByText('Rate data is not published in this dataset; check the on-site signage.').first()).toBeVisible()
+})

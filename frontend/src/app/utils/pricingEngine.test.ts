@@ -161,6 +161,17 @@ test('does not apply HDB rates to static URA records without pricing data', () =
   assert.equal(getNumericLiveCarRate(cp), Number.POSITIVE_INFINITY)
 })
 
+test('does not invent HDB rates for maintained static agency records', () => {
+  const cp = makeLtaCarpark('')
+  cp.id = 'JTC_A1000'
+  cp.name = 'JTC Carpark'
+  cp.source = 'jtc' as unknown as Carpark['source']
+
+  assert.equal(calculateLiveRates(cp).car, 'Rate unavailable')
+  assert.equal(getNumericLiveCarRate(cp), Number.POSITIVE_INFINITY)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Rate data is not published'))
+})
+
 test('resolves weekend rates marked as the weekday schedule', () => {
   const cp = makeLtaCarpark('7am-6pm: $1.20 per hr')
   cp.weekdaysRate2 = '6pm-4am: $3.20 per entry; 4am-7am: $2.50 per hr'

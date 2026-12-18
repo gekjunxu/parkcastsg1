@@ -39,7 +39,7 @@ export interface NearbyCarpark {
   distance: number // metres
   night_parking: boolean | null
   car_park_type: string
-  source: 'hdb' | 'lta' | 'ura' | 'supplemental'
+  source: 'hdb' | 'lta' | 'ura' | 'jtc' | 'nparks' | 'supplemental'
   weekdays_rate_1: string | null
   weekdays_rate_2: string | null
   saturday_rate: string | null

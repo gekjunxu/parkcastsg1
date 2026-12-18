@@ -14,10 +14,7 @@ interface CarparkCardProps {
 export function CarparkCard({ carpark, isSelected, showRainIcon, onClick, onViewDetails, hideDistance }: CarparkCardProps) {
     const availabilityColor = getAvailabilityColor(carpark.availabilityLevel);
     const availabilityText = getAvailabilityText(carpark);
-    const isLta = carpark.source === 'lta';
-    const isUra = carpark.source === 'ura';
-    const isSupplemental = carpark.source === 'supplemental';
-    const isNonHdb = isLta || isUra || isSupplemental;
+    const isNonHdb = carpark.source !== 'hdb';
 
     return (
         <div

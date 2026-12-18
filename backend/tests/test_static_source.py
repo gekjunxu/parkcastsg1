@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+import unittest
+
+from app.carparks.errors import CarparkNotFoundError
+from app.carparks.service import build_default_service
+from app.carparks.sources.static import StaticCarparkSource
+from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
+
+
+LOOKUP = {
+    "A1000": {
+        "name": "JTC Example Carpark",
+        "address": "1 Example Road",
+        "lat": 1.30,
+        "lng": 103.80,
+        "total_lots": 0,
+        "is_sheltered": False,
+        "night_parking": True,
+        "free_parking": "SUN & PH FR 7AM-10.30PM",
+        "short_term_parking": "WHOLE DAY",
+        "car_park_type": "SURFACE CAR PARK",
+    }
+}
+
+
+class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.source = StaticCarparkSource("jtc", "JTC_", LOOKUP)
+
+    async def test_nearby_and_detail_keep_static_metadata_without_fake_availability(self):
+        nearby = await self.source.list_nearby(1.30, 103.80, 100)
+        detail = await self.source.get_by_id("jtc_a1000", None, None)
+
+        self.assertEqual([item.id for item in nearby], ["JTC_A1000"])
+        self.assertEqual(detail.name, "JTC Example Carpark")
+        self.assertEqual(detail.address, "1 Example Road")
+        self.assertEqual(detail.source, "jtc")
+        self.assertEqual(detail.total_lots, 0)
+        self.assertEqual(detail.available_lots, 0)
+        self.assertEqual(detail.crowd_level, "unknown")
+        self.assertEqual(detail.lot_types, [])
+        self.assertIsNone(detail.availability_timestamp)
+        self.assertEqual(detail.night_parking, True)
+        self.assertEqual(detail.free_parking, "SUN & PH FR 7AM-10.30PM")
+
+    async def test_unknown_id_uses_source_specific_not_found_error(self):
+        with self.assertRaisesRegex(CarparkNotFoundError, "JTC carpark 'JTC_MISSING' not found"):
+            await self.source.get_by_id("JTC_MISSING", None, None)
+
+    async def test_nparks_catalogue_keys_are_raw_under_the_prefixed_route(self):
+        raw_id = next(iter(NPARKS_CARPARK_LOOKUP))
+        source = next(source for source in build_default_service().sources if source.source_name == "nparks")
+
+        result = await source.get_by_id(f"NPARKS_{raw_id}", None, None)
+
+        self.assertEqual(result.id, f"NPARKS_{raw_id}")
+        self.assertEqual(result.source, "nparks")
+
+
+if __name__ == "__main__":
+    unittest.main()

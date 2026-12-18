@@ -34,8 +34,9 @@ export interface Carpark {
     carparkType?: string;
     distance: number; // in meters
     nightParking?: boolean | null;
-    source?: 'hdb' | 'lta' | 'ura' | 'supplemental'; // data source
-    // Parking rates from CarparkRates.csv — only populated for LTA/supplemental carparks
+    source?: 'hdb' | 'lta' | 'ura' | 'jtc' | 'nparks' | 'supplemental'; // data source
+    // Parking rates from maintained rate sources — only populated when a source
+    // publishes a monetary rate; JTC and NParks metadata intentionally stay unknown.
     // where a name match was found; undefined means "data not available".
     weekdaysRate1?: string;
     weekdaysRate2?: string;

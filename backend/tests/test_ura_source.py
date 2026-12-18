@@ -254,10 +254,10 @@ class UraSourceTests(unittest.IsolatedAsyncioTestCase):
 
 
 class UraCatalogTests(unittest.TestCase):
-    def test_default_service_registers_ura_before_supplemental(self):
+    def test_default_service_registers_maintained_sources_in_priority_order(self):
         self.assertEqual(
             [source.source_name for source in build_default_service().sources],
-            ["hdb", "lta", "ura", "supplemental"],
+            ["hdb", "lta", "ura", "jtc", "nparks", "supplemental"],
         )
 
     def test_catalog_has_car_capacity_and_excludes_lta_codes(self):

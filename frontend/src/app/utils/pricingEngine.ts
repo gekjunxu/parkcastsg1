@@ -16,6 +16,10 @@ type PeakConfig = Record<string, PeakWindow[]>;
 
 export type ParsedRateBasis = 'hour' | 'entry' | 'free' | 'unknown';
 
+function isStaticAgencySource(carpark: Carpark): boolean {
+  return carpark.source === 'jtc' || carpark.source === 'nparks';
+}
+
 const DOWNTOWN_EAST_PRICING_NOTE =
   "Note: School holidays use the Fri–Sun tariff, but the app doesn't detect school-holiday dates automatically. The 9pm–5am free-parking offer applies only to Begonia Open Air Carpark.";
 
@@ -464,6 +468,14 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
     };
   }
 
+  if (isStaticAgencySource(carpark)) {
+    return {
+      car: 'Rate unavailable',
+      motorcycle: 'No Data',
+      heavy: 'No Data',
+    };
+  }
+
   // --- NON-HDB CUSTOM PARSABLE RATES ---
   if (carpark.source === 'lta' || carpark.source === 'ura' || carpark.source === 'supplemental') {
     const rateText = getTargetTextRate(carpark, day, now);
@@ -564,6 +576,10 @@ export function getNumericLiveCarRate(carpark: Carpark): number {
     return parsed.amount;
   }
 
+  if (isStaticAgencySource(carpark)) {
+    return Number.POSITIVE_INFINITY;
+  }
+
   const live = calculateLiveRates(carpark);
   const str = live.car;
   if (str.includes('Free')) return 0;
@@ -610,6 +626,20 @@ export function generatePricingBreakdown(carpark: Carpark) {
       ].filter((line): line is string => line !== null),
       motorcycle: ["Rate varies. Please see operator's signage."],
       heavy: ["Rate varies. Please see operator's signage."]
+    };
+  }
+
+  if (isStaticAgencySource(carpark)) {
+    return {
+      car: [
+        shortTermMsg,
+        'Rate data is not published in this dataset; check the on-site signage.',
+        ...(carpark.freeParking && carpark.freeParking !== 'NO'
+          ? [`Free Parking: ${carpark.freeParking}`]
+          : []),
+      ],
+      motorcycle: ["Rate data is not published in this dataset; check the on-site signage."],
+      heavy: ["Rate data is not published in this dataset; check the on-site signage."],
     };
   }
 
