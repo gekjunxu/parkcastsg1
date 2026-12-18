@@ -16,6 +16,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     parse_ntu_page,
     parse_rp_page,
     parse_sentosa_page,
+    parse_sp_page,
     parse_sutd_page,
     parse_tp_page,
     _decode_response,
@@ -144,6 +145,13 @@ TP_PAGE = """
 <p>All motorists can park on any available surface parking lots on a first-come-first-served basis.</p>
 """
 
+SP_PAGE = """
+<h1>Singapore Polytechnic</h1>
+<h2>How to get there and parking facilities</h2>
+<p>As parking facilities in the SP campus are limited and chargeable.</p>
+<p>Note: Parking is chargeable at S$1.20 per hour (per minute charging).</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -180,6 +188,14 @@ class OfficialCampusRateTests(unittest.TestCase):
             "sgcm:682",
             "yt:ZB5FKfbm-RQ",
             "gp:ChIJifceZ2o92jERFludLtKdChc",
+            "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
+            "gp:ChIJ9zuSNAAb2jERxYbERD1shyQ",
+            "gp:ChIJDZQa5x8b2jERSPzwH_xaiO0",
+            "gp:ChIJkzLxoR0b2jERaec64FEBG9g",
+            "gp:ChIJl_qS5f0b2jER_74MuVKlP1w",
+            "gp:ChIJN8RvEQAb2jERil0N60sRdi0",
+            "gp:ChIJWRtSFrkb2jERFgB89b7l71A",
+            "gp:ChIJW-HQQwAb2jERZ7ZMQvdI2sE",
         }
         self.assertTrue(expected <= rows.keys())
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
@@ -331,6 +347,20 @@ class OfficialCampusRateTests(unittest.TestCase):
             "Temasek Polytechnic official getting-to-TP page",
         )
 
+    def test_sp_parser_maps_existing_campus_rows_to_published_rate(self):
+        overrides = parse_sp_page(SP_PAGE, self.AS_OF)
+
+        self.assertEqual(len(overrides), 8)
+        self.assertEqual(
+            overrides["gp:ChIJ2XjOMQAb2jERR95I51eb1Sw"]["weekdays_rate_1"],
+            "$1.20 per hour (per-minute charging)",
+        )
+        self.assertIsNone(overrides["gp:ChIJ2XjOMQAb2jERR95I51eb1Sw"]["saturday_rate"])
+        self.assertEqual(
+            overrides["gp:ChIJ2XjOMQAb2jERR95I51eb1Sw"]["rate_source"],
+            "Singapore Polytechnic official graduation page",
+        )
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -344,6 +374,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "sentosa": SENTOSA_PAGE,
                 "changi_airport": CHANGI_AIRPORT_PAGE,
                 "tp": TP_PAGE,
+                "sp": SP_PAGE,
             },
             self.AS_OF,
         )

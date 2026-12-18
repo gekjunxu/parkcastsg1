@@ -219,7 +219,8 @@ closed sites instead of resurrecting them from an older aggregator snapshot.
 
 The official rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,
-NYP, Republic Polytechnic, Sentosa, Changi Airport, and Temasek Polytechnic
+NYP, Republic Polytechnic, Singapore Polytechnic, Sentosa, Changi Airport, and
+Temasek Polytechnic
 locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
@@ -248,7 +249,12 @@ tariff or a dedicated public carpark, so SIT is not added speculatively.
 Temasek Polytechnic's maintained [getting-to-TP page](https://www.tp.edu.sg/about-tp/getting-to-tp.html)
 publishes a public motor-vehicle rate and confirms that motorists may use
 available surface lots; `fetch_official_campus_rates.py` overlays that rate onto
-the existing TP Parking Kaki record by stable external ID. SUSS's maintained
+the existing TP Parking Kaki record by stable external ID.
+[Singapore Polytechnic's official graduation page](https://www.sp.edu.sg/student-life/annual-events/graduation/graduation-day)
+publishes the current S$1.20/hour, per-minute-charged campus rate; the importer
+overlays it onto the eight existing SP rows by stable Parking Kaki ID. The
+published page does not state weekend or public-holiday variations, so those
+fields remain unknown. SUSS's maintained
 [student-resources page](https://www.suss.edu.sg/life-at-suss/onboarding/orientation/student-resources)
 publishes the Clementi visitor tariff, operating hours, public-holiday closure,
 and no-overnight rule. Its [campus-locations page](https://www.suss.edu.sg/about-suss/campus-locations)
