@@ -43,6 +43,7 @@ class SmuDatasetTests(unittest.TestCase):
         self.assertEqual(rows[0]["rate_as_of"], "2026-01-01")
         self.assertIsNone(rows[0].get("rate_valid_until"))
         self.assertEqual(rows[0]["rate_source"], "SMU official visitor page")
+        self.assertEqual(rows[0]["rate_source_url"], "https://www.smu.edu.sg/campus-life/visiting-smu")
         self.assertEqual(rows[0]["short_term_parking"], "0600-2359")
 
     def test_rejects_a_page_without_the_current_smu_location_markers(self):

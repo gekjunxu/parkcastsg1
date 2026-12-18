@@ -115,6 +115,7 @@ def parse_suss_pages(pages: Mapping[str, str], as_of: date) -> list[dict[str, An
         # the operator's closure text instead of an invented rate.
         "sunday_ph_rate": f"Public holidays: closed; Sunday 0600-2359: {rate}",
         "rate_source": RATE_SOURCE,
+        "rate_source_url": SUSS_URLS["parking"],
         "rate_as_of": as_of.isoformat(),
         "rate_valid_until": "",
     }
@@ -162,6 +163,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
         "rate_valid_until",
     ]

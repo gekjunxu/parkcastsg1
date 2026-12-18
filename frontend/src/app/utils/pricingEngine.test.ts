@@ -170,6 +170,8 @@ test('parses maintained Parking Kaki rates as custom operator pricing', () => {
 
 test('parses official SMU rates as custom operator pricing', () => {
   const cp = makeLtaCarpark('0600-1759: $2.90 per hour')
+  // Keep this clock-dependent comparator deterministic outside the daytime band.
+  cp.weekdaysRate2 = '1800-2359: $2.90 per hour; 0000-0559: $2.90 per hour'
   cp.id = 'SMU_ADMINISTRATION'
   cp.source = 'smu' as unknown as Carpark['source']
 

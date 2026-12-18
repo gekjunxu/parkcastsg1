@@ -9,6 +9,7 @@ from src.data_pipeline.fetch_official_campus_rates import (
     apply_official_campus_rates,
     build_official_campus_rates,
     parse_changi_airport_page,
+    parse_leisure_park_page,
     parse_lasalle_page,
     parse_nafa_page,
     parse_nie_page,
@@ -152,6 +153,16 @@ SP_PAGE = """
 <p>Note: Parking is chargeable at S$1.20 per hour (per minute charging).</p>
 """
 
+LEISURE_PARK_PAGE = """
+<h1>About Leisure Park Kallang</h1>
+<h2>Car Park Rates</h2>
+<p>Mon to Fri (7am to 1800): S$0.80 / 30 minutes</p>
+<p>Mon to Fri (1800 to 0200am - Next Day): S$0.90 / 30 minutes</p>
+<p>Sat/Sun and Eve of PHs and PHs: S$0.90 / 30 minutes</p>
+<p>Overnight Charge: $30.00</p>
+<p>Grace Period: 10 minutes</p>
+"""
+
 
 class OfficialCampusRateTests(unittest.TestCase):
     AS_OF = date(2026, 12, 18)
@@ -189,6 +200,7 @@ class OfficialCampusRateTests(unittest.TestCase):
             "yt:ZB5FKfbm-RQ",
             "sgcm:436",
             "sgcm:922",
+            "sgcm:528",
             "gp:ChIJifceZ2o92jERFludLtKdChc",
             "gp:ChIJ2XjOMQAb2jERR95I51eb1Sw",
             "gp:ChIJ9zuSNAAb2jERxYbERD1shyQ",
@@ -203,6 +215,10 @@ class OfficialCampusRateTests(unittest.TestCase):
         self.assertTrue(all(rows[external_id]["rate_source"] for external_id in expected))
         self.assertTrue(all(rows[external_id]["rate_as_of"] == "2026-12-18" for external_id in expected))
         self.assertEqual(rows["gp:18"]["weekdays_rate_1"], "")
+        self.assertEqual(
+            rows["sgcm:528"]["rate_source_url"],
+            "https://leisurepark.com.sg/about-us/",
+        )
 
     def test_ntu_parser_maps_public_zones_and_one_north(self):
         overrides = parse_ntu_page(NTU_PAGE, self.AS_OF)
@@ -371,6 +387,19 @@ class OfficialCampusRateTests(unittest.TestCase):
             "Singapore Polytechnic official graduation page",
         )
 
+    def test_leisure_park_parser_maps_weekday_and_weekend_rates(self):
+        overrides = parse_leisure_park_page(LEISURE_PARK_PAGE, self.AS_OF)
+
+        self.assertEqual(
+            overrides["sgcm:528"]["weekdays_rate_1"],
+            "10-min grace; Mon-Fri 0700-1800: $0.80 per 30 minutes",
+        )
+        self.assertIn("Overnight charge: $30.00", overrides["sgcm:528"]["weekdays_rate_2"])
+        self.assertEqual(
+            overrides["sgcm:528"]["sunday_ph_rate"],
+            "Sat/Sun/Eve of PH/PH: $0.90 per 30 minutes",
+        )
+
     def test_build_and_apply_overrides_match_stable_external_ids(self):
         overrides = build_official_campus_rates(
             {
@@ -385,6 +414,7 @@ class OfficialCampusRateTests(unittest.TestCase):
                 "changi_airport": CHANGI_AIRPORT_PAGE,
                 "tp": TP_PAGE,
                 "sp": SP_PAGE,
+                "leisure_park": LEISURE_PARK_PAGE,
             },
             self.AS_OF,
         )

@@ -37,6 +37,10 @@ class NusDatasetTests(unittest.TestCase):
         self.assertEqual(rows[0]["weekdays_rate_1"], "8.30am-7.30pm: $0.0214 per minute")
         self.assertEqual(rows[0]["saturday_rate"], "8.30am-5pm: $0.0214 per minute")
         self.assertEqual(rows[0]["rate_source"], "NUS official campus map")
+        self.assertEqual(
+            rows[0]["rate_source_url"],
+            "https://map.nus.edu.sg/search/ajax_auto?maxrows=100&qword=carpark",
+        )
         self.assertEqual(rows[0]["rate_as_of"], "2026-12-18")
 
     def test_excludes_non_carpark_rows_outside_singapore_and_catalogue_duplicates(self):

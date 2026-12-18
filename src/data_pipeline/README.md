@@ -29,13 +29,15 @@ database pipeline.
   published weekday/Saturday per-minute rate windows.
 - `fetch_official_campus_rates.py`: downloads maintained official rate pages
   for NTU, SUTD, LASALLE, NIE, NAFA, NYP, Republic Polytechnic, Sentosa,
-  Changi Airport, and Temasek Polytechnic, then overlays rates onto matching Parking Kaki IDs without
-  creating duplicate locations. It fails closed when a page or stable target
-  changes.
+  Changi Airport, Temasek Polytechnic, Singapore Polytechnic, and Leisure Park
+  Kallang, then overlays rates onto matching Parking Kaki IDs without creating
+  duplicate locations. It fails closed when a page or stable target changes.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
-  bundled catalogues.
+  bundled catalogues. It also parses the maintained [Punggol Digital District
+  visitor page](https://www.punggoldigitaldistrict.sg/get-to-pdd) and adds its
+  official tariff-bearing site when it is not already covered.
 - `fetch_nparks_carparks.py`: downloads the maintained [NParks Park Facilities
   feed](https://data.gov.sg/datasets/d_14d807e20158338fd578c2913953516e/view),
   [Parks feed](https://data.gov.sg/datasets/d_0542d48f0991541706b58059381a6eca/view),
@@ -108,6 +110,13 @@ refresh older than 60 days. The small override file is a last-resort reviewed
 source for operator rates that LTA does not publish, and its URL is shown to
 users for verification.
 
+The same provenance contract applies to every rate-bearing supplemental
+catalogue: official campus and venue parsers (NUS, SMU, ITE, SUSS, SIM, JTC's
+Punggol Digital District record, and the official Parking Kaki overlays) write
+the exact maintained page or endpoint used for the tariff. A location can still
+be bundled with no rate when its source publishes no tariff; the importer does
+not copy a nearby or older rate just to make comparison possible.
+
 The URA catalogue is a location/capacity snapshot from the official
 [Capacity of URA Parking Places dataset](https://data.gov.sg/datasets/d_9bf8620ecfdc8a5f8f77e3f02160af5c/view).
 It intentionally does not copy text from `CarparkRates.csv`, so adding URA
@@ -123,9 +132,12 @@ copied into the static catalogue.
 ## Maintained supplemental sources
 
 The JTC and NParks feeds are Singapore-only government datasets under the Open
-Data Licence. They do not publish monetary tariffs, so their generated records
-never inherit text from `CarparkRates.csv`; the UI shows rate unavailable rather
-than guessing an old rate. JTC records have no published capacity. NParks'
+Data Licence. The normal JTC rows do not publish monetary tariffs, so they never
+inherit text from `CarparkRates.csv`; the UI shows rate unavailable rather than
+guessing an old rate. The maintained Punggol Digital District visitor page is
+handled as a JTC exception: its one site is added with the published tariff,
+direct source URL, and refresh date. JTC records have no published capacity.
+NParks'
 carpark points correspond to lot-level records, so the refresh script groups
 nearby points into site-level records and retains the point count as indicative
 capacity. The matching [NParks Car Park Lots dataset](https://data.gov.sg/datasets/d_d5594e4c43e838380155f05f53f58567/view)
@@ -219,8 +231,8 @@ closed sites instead of resurrecting them from an older aggregator snapshot.
 
 The official rate overlay is deliberately rate-only: the current
 Parking Kaki feed already contains the matching NTU, SUTD, LASALLE, NIE, NAFA,
-NYP, Republic Polytechnic, Singapore Polytechnic, Sentosa, Changi Airport, and
-Temasek Polytechnic
+NYP, Republic Polytechnic, Singapore Polytechnic, Sentosa, Changi Airport,
+Temasek Polytechnic, and Leisure Park Kallang
 locations. NTU's [car park information page](https://www.ntu.edu.sg/about-us/visiting-ntu/carpark-information)
 publishes public Zone 2A/2B rates and NTU@one-north rates; Zone 3 is marked for
 residents only and remains rate-unknown. SUTD's [directions page](https://www.sutd.edu.sg/contact-us/directions-to-sutd/)
@@ -244,7 +256,6 @@ publishes the T1/Jewel general and short-term rate bands and the shared
 Terminal 2/3/4 rate for the existing catalogue rows; no airport entry fee is
 mixed into the parking rate. The ambiguous South Carpark row is deliberately
 left rate-unknown because the page does not identify which tariff it follows.
-The current
 [SIT Punggol campus page](https://www.singaporetech.edu.sg/about/punggol-campus)
 only says that nearby public parking is limited; it does not publish a campus
 tariff or a dedicated public carpark, so SIT is not added speculatively.
@@ -257,7 +268,9 @@ the existing TP Parking Kaki record by stable external ID.
 publishes the current S$1.20/hour, per-minute-charged campus rate; the importer
 overlays it onto the eight existing SP rows by stable Parking Kaki ID. The
 published page does not state weekend or public-holiday variations, so those
-fields remain unknown. SUSS's maintained
+fields remain unknown. Leisure Park Kallang's maintained [about-us page](https://leisurepark.com.sg/about-us/)
+publishes weekday, weekend/public-holiday, overnight, and grace-period terms;
+the importer maps those terms onto the existing `sgcm:528` row. SUSS's maintained
 [student-resources page](https://www.suss.edu.sg/life-at-suss/onboarding/orientation/student-resources)
 publishes the Clementi visitor tariff, operating hours, public-holiday closure,
 and no-overnight rule. Its [campus-locations page](https://www.suss.edu.sg/about-suss/campus-locations)
@@ -277,7 +290,8 @@ separate from the Parking Kaki overlay; the tariff is refreshed independently
 and expires after 60 days at runtime.
 
 Run `fetch_official_campus_rates.py` after a Parking Kaki refresh. The parser
-uses the official pages as the maintained source and records the refresh date;
+uses the official pages as the maintained source and records both the direct
+source URL and refresh date;
 the runtime adapter hides these rates after 60 days. For an offline review,
 pass `--fixture-dir src/data_pipeline/fixtures/official_campus_rates` and an
 explicit `--as-of` date. Website scraping remains a last-resort path: no

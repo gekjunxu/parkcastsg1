@@ -197,6 +197,7 @@ def parse_smu_page(html: str, as_of: date | None = None) -> list[dict[str, Any]]
             row["rate_as_of"] = (rate_date or refresh_date).isoformat()
             if rate_valid_until is not None:
                 row["rate_valid_until"] = rate_valid_until.isoformat()
+            row["rate_source_url"] = SMU_URL
         rows.append(row)
     return rows
 
@@ -236,6 +237,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
         "rate_valid_until",
     ]

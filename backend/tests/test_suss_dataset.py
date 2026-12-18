@@ -29,6 +29,10 @@ class SussDatasetTests(unittest.TestCase):
         self.assertIn("Public holidays: closed", rows[0]["sunday_ph_rate"])
         self.assertEqual(rows[0]["night_parking"], "NO")
         self.assertEqual(rows[0]["rate_source"], "SUSS official student-resources page")
+        self.assertEqual(
+            rows[0]["rate_source_url"],
+            "https://www.suss.edu.sg/life-at-suss/onboarding/orientation/student-resources",
+        )
         self.assertEqual(rows[0]["rate_as_of"], "2026-12-18")
 
     def test_fails_closed_when_the_visitor_rate_disappears(self):

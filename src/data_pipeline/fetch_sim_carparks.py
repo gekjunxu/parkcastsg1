@@ -83,6 +83,7 @@ def _base_row(carpark: Mapping[str, Any], as_of: date) -> dict[str, Any]:
         "is_central": "NO",
         "is_peak": "NO",
         "rate_source": RATE_SOURCE,
+        "rate_source_url": SIM_URL,
         "rate_as_of": as_of.isoformat(),
         "rate_valid_until": "",
     }
@@ -166,6 +167,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
         "rate_valid_until",
     ]

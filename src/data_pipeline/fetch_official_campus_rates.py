@@ -12,7 +12,7 @@ Usage::
     python fetch_official_campus_rates.py --fixture-dir fixtures/official_campus_rates --as-of 2026-12-18
 
 The fixture option is for tests and an offline, reviewable refresh.  A normal
-refresh downloads the eleven official pages directly and uses today's date as
+refresh downloads the twelve official pages directly and uses today's date as
 the rate snapshot date.  The runtime static adapter hides these rates after
 60 days unless a later successful refresh records a new date.
 """
@@ -39,6 +39,7 @@ SENTOSA_URL = "https://www.sentosa.com.sg/en/getting-to-sentosa/"
 CHANGI_AIRPORT_URL = "https://www.changiairport.com/en/at-changi/facilities-and-services-directory/airport-parking.html"
 TP_URL = "https://www.tp.edu.sg/about-tp/getting-to-tp.html"
 SP_URL = "https://www.sp.edu.sg/student-life/annual-events/graduation/graduation-day"
+LEISURE_PARK_URL = "https://leisurepark.com.sg/about-us/"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 OUTPUT_CSV = REPO_ROOT / "backend" / "app" / "data" / "parking_kaki_carparks.csv"
@@ -54,6 +55,7 @@ SENTOSA_RATE_SOURCE = "Sentosa official getting-to-Sentosa page"
 CHANGI_AIRPORT_RATE_SOURCE = "Changi Airport official parking page"
 TP_RATE_SOURCE = "Temasek Polytechnic official getting-to-TP page"
 SP_RATE_SOURCE = "Singapore Polytechnic official graduation page"
+LEISURE_PARK_RATE_SOURCE = "Leisure Park Kallang official about-us page"
 
 _PAGE_KEYS = (
     "ntu",
@@ -67,6 +69,7 @@ _PAGE_KEYS = (
     "changi_airport",
     "tp",
     "sp",
+    "leisure_park",
 )
 _PAGE_URLS = {
     "ntu": NTU_URL,
@@ -80,6 +83,7 @@ _PAGE_URLS = {
     "changi_airport": CHANGI_AIRPORT_URL,
     "tp": TP_URL,
     "sp": SP_URL,
+    "leisure_park": LEISURE_PARK_URL,
 }
 _RATE_FIELDS = (
     "weekdays_rate_1",
@@ -87,6 +91,7 @@ _RATE_FIELDS = (
     "saturday_rate",
     "sunday_ph_rate",
     "rate_source",
+    "rate_source_url",
     "rate_as_of",
 )
 
@@ -119,6 +124,7 @@ _SP_IDS = (
     "gp:ChIJWRtSFrkb2jERFgB89b7l71A",
     "gp:ChIJW-HQQwAb2jERZ7ZMQvdI2sE",
 )
+_LEISURE_PARK_ID = "sgcm:528"
 
 
 class _PageParser(HTMLParser):
@@ -745,30 +751,93 @@ def parse_sp_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
     }
 
 
+def parse_leisure_park_page(html: str, as_of: date) -> dict[str, dict[str, Any]]:
+    """Parse Leisure Park Kallang's published visitor tariff."""
+    plain_text, _ = _parse_page(html)
+    lowered = plain_text.lower()
+    for marker in ("car park rates", "grace period", "overnight charge"):
+        if marker not in lowered:
+            raise ValueError(
+                f"Leisure Park Kallang page is missing the expected marker: {marker}"
+            )
+
+    day = re.search(
+        r"mon\s+to\s+fri\s*\(\s*7am\s+to\s+1800\s*\)\s*:\s*"
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*30\s+minutes",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    evening = re.search(
+        r"mon\s+to\s+fri\s*\(\s*1800\s+to\s+0200(?:am)?\s*-\s*next\s+day\s*\)\s*:\s*"
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*30\s+minutes",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    weekend = re.search(
+        r"sat\s*/\s*sun\s+and\s+eve\s+of\s+phs\s+and\s+phs\s*:\s*"
+        r"s?\$\s*([0-9]+(?:\.[0-9]+)?)\s*/\s*30\s+minutes",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    overnight = re.search(
+        r"overnight\s+charge\s*:\s*\$\s*([0-9]+(?:\.[0-9]+)?)",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    grace = re.search(
+        r"grace\s+period\s*:\s*([0-9]+)\s+minutes",
+        plain_text,
+        flags=re.IGNORECASE,
+    )
+    if None in (day, evening, weekend, overnight, grace):
+        raise ValueError("Leisure Park Kallang page is missing a published tariff band")
+
+    grace_text = f"{grace.group(1)}-min grace; "
+    overnight_text = f"; Overnight charge: ${overnight.group(1)}"
+    return {
+        _LEISURE_PARK_ID: {
+            "weekdays_rate_1": (
+                f"{grace_text}Mon-Fri 0700-1800: ${day.group(1)} per 30 minutes"
+            ),
+            "weekdays_rate_2": (
+                f"Mon-Fri 1800-0200: ${evening.group(1)} per 30 minutes{overnight_text}"
+            ),
+            "saturday_rate": f"Sat/Sun/Eve of PH/PH: ${weekend.group(1)} per 30 minutes",
+            "sunday_ph_rate": f"Sat/Sun/Eve of PH/PH: ${weekend.group(1)} per 30 minutes",
+            "rate_source": LEISURE_PARK_RATE_SOURCE,
+            "rate_as_of": as_of.isoformat(),
+        }
+    }
+
+
 def build_official_campus_rates(
     pages: Mapping[str, str], as_of: date
 ) -> dict[str, dict[str, Any]]:
     """Parse all supported official pages into external-ID keyed overrides."""
     missing = sorted(set(_PAGE_KEYS) - set(pages))
     if missing:
-        raise ValueError(f"missing official campus pages: {', '.join(missing)}")
+        raise ValueError(f"missing official campus/venue pages: {', '.join(missing)}")
     overrides: dict[str, dict[str, Any]] = {}
-    for parsed in (
-        parse_ntu_page(pages["ntu"], as_of),
-        parse_sutd_page(pages["sutd"], as_of),
-        parse_lasalle_page(pages["lasalle"], as_of),
-        parse_nie_page(pages["nie"], as_of),
-        parse_nafa_page(pages["nafa"], as_of),
-        parse_nyp_page(pages["nyp"], as_of),
-        parse_rp_page(pages["rp"], as_of),
-        parse_sentosa_page(pages["sentosa"], as_of),
-        parse_changi_airport_page(pages["changi_airport"], as_of),
-        parse_tp_page(pages["tp"], as_of),
-        parse_sp_page(pages["sp"], as_of),
-    ):
+    parsed_pages = (
+        ("ntu", parse_ntu_page(pages["ntu"], as_of)),
+        ("sutd", parse_sutd_page(pages["sutd"], as_of)),
+        ("lasalle", parse_lasalle_page(pages["lasalle"], as_of)),
+        ("nie", parse_nie_page(pages["nie"], as_of)),
+        ("nafa", parse_nafa_page(pages["nafa"], as_of)),
+        ("nyp", parse_nyp_page(pages["nyp"], as_of)),
+        ("rp", parse_rp_page(pages["rp"], as_of)),
+        ("sentosa", parse_sentosa_page(pages["sentosa"], as_of)),
+        ("changi_airport", parse_changi_airport_page(pages["changi_airport"], as_of)),
+        ("tp", parse_tp_page(pages["tp"], as_of)),
+        ("sp", parse_sp_page(pages["sp"], as_of)),
+        ("leisure_park", parse_leisure_park_page(pages["leisure_park"], as_of)),
+    )
+    for page_key, parsed in parsed_pages:
+        for values in parsed.values():
+            values["rate_source_url"] = _PAGE_URLS[page_key]
         overlap = set(overrides).intersection(parsed)
         if overlap:
-            raise ValueError(f"duplicate campus rate targets: {', '.join(sorted(overlap))}")
+            raise ValueError(f"duplicate campus/venue rate targets: {', '.join(sorted(overlap))}")
         overrides.update(parsed)
     return overrides
 
@@ -841,6 +910,10 @@ def _read_rows(path: Path) -> tuple[list[dict[str, str]], list[str]]:
 
 def _write_rows(path: Path, rows: list[dict[str, Any]], fieldnames: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    fieldnames = list(fieldnames)
+    for field in _RATE_FIELDS:
+        if field not in fieldnames:
+            fieldnames.append(field)
     with path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fieldnames, extrasaction="ignore")
         writer.writeheader()

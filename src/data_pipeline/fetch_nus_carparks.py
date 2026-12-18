@@ -134,6 +134,7 @@ def build_nus_rows(
             if saturday_window:
                 row["saturday_rate"] = f"{saturday_window}: {rate}"
             row["rate_source"] = RATE_SOURCE
+            row["rate_source_url"] = NUS_URL
             row["rate_as_of"] = refresh_date.isoformat()
         rows.append(row)
         accepted_points.append((lat, lng))
@@ -218,6 +219,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
     ]
     with path.open("w", encoding="utf-8", newline="") as handle:

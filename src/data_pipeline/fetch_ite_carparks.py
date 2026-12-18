@@ -57,6 +57,12 @@ ITE_CARPARKS = (
     },
 )
 
+ITE_CARPARK_URLS = {
+    "ITE_CENTRAL": ITE_URLS["central"],
+    "ITE_EAST": ITE_URLS["east"],
+    "ITE_WEST": ITE_URLS["west"],
+}
+
 
 class _TextParser(HTMLParser):
     def __init__(self) -> None:
@@ -100,6 +106,7 @@ def _base_row(carpark: Mapping[str, Any], as_of: date) -> dict[str, Any]:
         "is_central": "NO",
         "is_peak": "NO",
         "rate_source": RATE_SOURCE,
+        "rate_source_url": ITE_CARPARK_URLS[str(carpark["carpark_id"])],
         "rate_as_of": as_of.isoformat(),
     }
 
@@ -248,6 +255,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
         "rate_valid_until",
     ]

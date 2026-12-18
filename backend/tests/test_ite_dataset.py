@@ -30,6 +30,10 @@ class IteDatasetTests(unittest.TestCase):
         self.assertIn("capped at $5 per night", rows[1]["weekdays_rate_2"])
         self.assertEqual(rows[2]["weekdays_rate_1"], "0700-2230: $0.60 per 30 mins")
         self.assertEqual(rows[2]["rate_source"], "ITE official locate us page")
+        self.assertEqual(
+            rows[0]["rate_source_url"],
+            "https://www.ite.edu.sg/about-ite/colleges/college-central/locate-us/",
+        )
         self.assertTrue(all(row["rate_as_of"] == "2026-12-18" for row in rows))
 
     def test_fails_closed_when_a_college_page_loses_a_rate_marker(self):

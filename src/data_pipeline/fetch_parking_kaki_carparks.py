@@ -10,6 +10,8 @@ The feed's rate text is useful but not authoritative.  Rates are copied only
 when the feed supplies a recent ``rate_as_of`` date; stale rates are removed
 while the location remains available.  This keeps a location refresh from
 silently turning an old tariff into current advice.
+Imported rate rows retain the public feed URL so the UI can show users where
+the supplemental tariff was obtained for independent checking.
 
 Usage:
     python fetch_parking_kaki_carparks.py
@@ -213,6 +215,7 @@ def _rate_fields(
         fields["sunday_ph_rate"] = "\n".join(sunday)
     if fields:
         fields["rate_source"] = _as_text(record.get("rate_source")) or "Parking Kaki"
+        fields["rate_source_url"] = CARPARKS_URL
         fields["rate_as_of"] = rate_date.isoformat()
     return fields
 
@@ -372,6 +375,7 @@ def write_rows(rows: list[dict[str, Any]], path: Path = OUTPUT_CSV) -> None:
         "saturday_rate",
         "sunday_ph_rate",
         "rate_source",
+        "rate_source_url",
         "rate_as_of",
         "updated_at",
     ]

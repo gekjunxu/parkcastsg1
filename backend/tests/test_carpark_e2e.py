@@ -49,6 +49,7 @@ class CarparkEndToEndTests(unittest.TestCase):
 
         with TestClient(app) as client:
             jtc_response = client.get(f"/api/v1/carparks/JTC_{jtc_id}")
+            pdd_response = client.get("/api/v1/carparks/JTC_PDD")
             nparks_response = client.get(f"/api/v1/carparks/NPARKS_{nparks_id}")
             smu_response = client.get(f"/api/v1/carparks/SMU_{smu_id}")
             nus_response = client.get(f"/api/v1/carparks/NUS_{nus_id}")
@@ -58,6 +59,7 @@ class CarparkEndToEndTests(unittest.TestCase):
             sim_response = client.get(f"/api/v1/carparks/SIM_{sim_id}")
 
         self.assertEqual(jtc_response.status_code, 200)
+        self.assertEqual(pdd_response.status_code, 200)
         self.assertEqual(nparks_response.status_code, 200)
         self.assertEqual(smu_response.status_code, 200)
         self.assertEqual(nus_response.status_code, 200)
@@ -66,6 +68,11 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertEqual(suss_response.status_code, 200)
         self.assertEqual(sim_response.status_code, 200)
         self.assertEqual(jtc_response.json()["source"], "jtc")
+        self.assertEqual(pdd_response.json()["source"], "jtc")
+        self.assertEqual(
+            pdd_response.json()["rate_source"],
+            "Punggol Digital District official getting-here page",
+        )
         self.assertEqual(nparks_response.json()["source"], "nparks")
         self.assertEqual(smu_response.json()["source"], "smu")
         self.assertEqual(nus_response.json()["source"], "nus")
