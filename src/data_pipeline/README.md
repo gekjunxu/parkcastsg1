@@ -192,7 +192,8 @@ advisory and are labelled with their source and source URL. OneMap geocoding
 requires an access token; set `ONEMAP_ACCESS_TOKEN` for the preferred
 government geocoder. The reusable rate geocoder falls back to Singapore-scoped
 OpenStreetMap Nominatim only when OneMap is unavailable, labels that source,
-and reuses a prior coordinate only as a final offline fallback.
+and reuses already-known coordinates when no token is configured or as a final
+offline fallback when a fresh lookup fails.
 
 The HDB information export is maintained separately from `CarparkRates.csv`.
 Refreshing it may add, remove, or correct HDB locations and parking-window

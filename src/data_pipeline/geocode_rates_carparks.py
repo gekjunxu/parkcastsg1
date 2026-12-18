@@ -22,8 +22,9 @@ refresh. If it is unavailable, the script uses the Singapore-scoped Nominatim
 fallback and records that source explicitly.
 
 The output is rebuilt from current dated rate rows. Stale or retired tariffs
-are not geocoded, and a previous supplemental coordinate is used only as a
-last-resort fallback when OneMap is unavailable.
+are not geocoded. When no OneMap token is configured, an already-known
+supplemental coordinate is reused; otherwise it is only a fallback when a
+fresh lookup is unavailable.
 """
 from __future__ import annotations
 
