@@ -1,2 +1,6 @@
 -r requirements.txt
+# Backend tests import the geocoder maintenance helper, which uses requests.
+# Keep this aligned with src/data_pipeline/requirements.txt without pulling
+# the full maintenance-only stack into the backend test environment.
+requests==2.33.0
 coverage>=7.6,<8
