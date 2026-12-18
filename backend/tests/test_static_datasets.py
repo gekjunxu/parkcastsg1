@@ -6,6 +6,8 @@ import unittest
 
 from src.data_pipeline.fetch_jtc_carparks import build_jtc_rows
 from src.data_pipeline.fetch_nparks_carparks import build_nparks_rows
+from src.data_pipeline.fetch_parking_kaki_carparks import build_parking_kaki_rows
+from src.data_pipeline.fetch_smu_carparks import parse_smu_page
 
 
 DATA_DIR = Path(__file__).parents[1] / "app" / "data"
@@ -13,7 +15,13 @@ DATA_DIR = Path(__file__).parents[1] / "app" / "data"
 
 class StaticDatasetTests(unittest.TestCase):
     def test_maintained_jtc_and_nparks_catalogues_are_bundled(self):
-        for filename in ("jtc_carparks.csv", "nparks_carparks.csv"):
+        for filename in (
+            "jtc_carparks.csv",
+            "nparks_carparks.csv",
+            "smu_carparks.csv",
+            "nus_carparks.csv",
+            "parking_kaki_carparks.csv",
+        ):
             path = DATA_DIR / filename
             self.assertTrue(path.exists(), filename)
             with path.open(encoding="utf-8", newline="") as handle:
@@ -28,7 +36,8 @@ class StaticDatasetTests(unittest.TestCase):
                 ),
                 filename,
             )
-            self.assertNotIn("weekdays_rate_1", rows[0], filename)
+            if filename in {"jtc_carparks.csv", "nparks_carparks.csv"}:
+                self.assertNotIn("weekdays_rate_1", rows[0], filename)
 
         with (DATA_DIR / "jtc_carparks.csv").open(encoding="utf-8", newline="") as handle:
             jtc_rows = list(csv.DictReader(handle))
@@ -37,6 +46,27 @@ class StaticDatasetTests(unittest.TestCase):
         self.assertGreaterEqual(len(jtc_rows), 1)
         self.assertTrue(all(row["total_lots"] == "0" for row in jtc_rows))
         self.assertTrue(all(int(row["total_lots"]) > 0 for row in nparks_rows))
+
+        with (DATA_DIR / "smu_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            smu_rows = list(csv.DictReader(handle))
+        self.assertEqual({row["carpark_id"] for row in smu_rows}, {
+            "SMU_ADMINISTRATION",
+            "SMU_LKCSB",
+            "SMU_YPHSL",
+        })
+        self.assertTrue(all(row["rate_source"] == "SMU official visitor page" for row in smu_rows))
+
+        with (DATA_DIR / "nus_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            nus_rows = list(csv.DictReader(handle))
+        self.assertEqual(len(nus_rows), 30)
+        self.assertTrue(all(row["external_id"].isdigit() for row in nus_rows))
+        self.assertTrue(any(row["name"].startswith("Carpark 1") for row in nus_rows))
+
+        with (DATA_DIR / "parking_kaki_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            parking_kaki_rows = list(csv.DictReader(handle))
+        self.assertGreaterEqual(len(parking_kaki_rows), 800)
+        self.assertTrue(all(not row["external_id"].startswith(("hdb:", "lta:", "ev:")) for row in parking_kaki_rows))
+        self.assertTrue(any(row["name"] == "Sengkang Grand Mall" for row in parking_kaki_rows))
 
     def test_jtc_rows_transform_coordinates_and_remove_existing_locations(self):
         records = [

@@ -228,6 +228,9 @@ def _load_existing_points() -> list[tuple[float, float]]:
         "lta_carparks.csv",
         "ura_carparks.csv",
         "jtc_carparks.csv",
+        "nus_carparks.csv",
+        "smu_carparks.csv",
+        "parking_kaki_carparks.csv",
         "supplemental_carparks.csv",
     ):
         points.extend(_load_points_from_csv(data_dir / filename, "lat", "lng"))

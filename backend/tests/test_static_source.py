@@ -20,6 +20,11 @@ LOOKUP = {
         "free_parking": "SUN & PH FR 7AM-10.30PM",
         "short_term_parking": "WHOLE DAY",
         "car_park_type": "SURFACE CAR PARK",
+        "rate_source": "test operator",
+        "rate_as_of": "2026-12-01",
+        "rate_valid_until": "2026-12-31",
+        "weekdays_rate_1": "$2.00/hr",
+        "is_central": True,
     }
 }
 
@@ -43,6 +48,32 @@ class StaticCarparkSourceTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(detail.availability_timestamp)
         self.assertEqual(detail.night_parking, True)
         self.assertEqual(detail.free_parking, "SUN & PH FR 7AM-10.30PM")
+        self.assertEqual(detail.weekdays_rate_1, "$2.00/hr")
+        self.assertEqual(detail.rate_source, "test operator")
+        self.assertEqual(detail.rate_as_of, "2026-12-01")
+        self.assertEqual(detail.rate_valid_until, "2026-12-31")
+        self.assertTrue(detail.is_central)
+
+    async def test_expired_static_rates_are_hidden_without_removing_the_location(self):
+        source = StaticCarparkSource(
+            "parkingkaki",
+            "PK_",
+            {
+                "STALE": {
+                    **LOOKUP["A1000"],
+                    "rate_as_of": "2000-01-01",
+                    "rate_valid_until": "2000-01-31",
+                }
+            },
+        )
+
+        detail = await source.get_by_id("PK_STALE", None, None)
+
+        self.assertEqual(detail.name, "JTC Example Carpark")
+        self.assertIsNone(detail.weekdays_rate_1)
+        self.assertIsNone(detail.rate_source)
+        self.assertIsNone(detail.rate_as_of)
+        self.assertIsNone(detail.rate_valid_until)
 
     async def test_unknown_id_uses_source_specific_not_found_error(self):
         with self.assertRaisesRegex(CarparkNotFoundError, "JTC carpark 'JTC_MISSING' not found"):

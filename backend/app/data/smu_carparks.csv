@@ -1,0 +1,7 @@
+carpark_id,name,address,lat,lng,total_lots,is_sheltered,night_parking,free_parking,short_term_parking,car_park_type,is_central,is_peak,weekdays_rate_1,weekdays_rate_2,saturday_rate,sunday_ph_rate,rate_source,rate_as_of,rate_valid_until
+SMU_ADMINISTRATION,SMU Administration Building,81 Victoria Street S188065,1.296561,103.852127,0,,NO,NO,0600-2359,CAR PARK,NO,NO,0600-1759: $2.90 per hour,"1800-2359: $3.40 per entry / flat rate
+0000-0559: $3.40 per hr (per min. charge)",,,SMU official visitor page,2026-12-18,2026-12-31
+SMU_LKCSB,SMU Lee Kong Chian School of Business Carpark,50 Stamford Road S178899,1.2953273,103.8506022,0,,NO,NO,0600-2359,CAR PARK,NO,NO,0600-1759: $2.90 per hour,"1800-2359: $3.40 per entry / flat rate
+0000-0559: $3.40 per hr (per min. charge)",,,SMU official visitor page,2026-12-18,2026-12-31
+SMU_YPHSL,SMU Yong Pung How School of Law,55 Armenian Street S179943,1.294866,103.848763,0,,NO,NO,0600-2359,CAR PARK,NO,NO,0600-1759: $2.90 per hour,"1800-2359: $3.40 per entry / flat rate
+0000-0559: $3.40 per hr (per min. charge)",,,SMU official visitor page,2026-12-18,2026-12-31

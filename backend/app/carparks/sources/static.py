@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping
+from datetime import date
 from typing import Any
 
 from app.carparks.errors import CarparkNotFoundError
@@ -33,6 +34,7 @@ class StaticCarparkSource:
             distance = haversine(query_lat, query_lng, info["lat"], info["lng"])
 
         total_lots = int(info.get("total_lots", 0) or 0)
+        rate_values = self._current_rate_values(info)
         return CarparkAvailability(
             id=f"{self.id_prefix}{raw_id}",
             name=str(info["name"]),
@@ -50,11 +52,45 @@ class StaticCarparkSource:
             source=self.source_name,
             free_parking=str(info.get("free_parking", "NO")),
             short_term_parking=str(info.get("short_term_parking", "WHOLE DAY")),
-            weekdays_rate_1=info.get("weekdays_rate_1"),
-            weekdays_rate_2=info.get("weekdays_rate_2"),
-            saturday_rate=info.get("saturday_rate"),
-            sunday_ph_rate=info.get("sunday_ph_rate"),
+            weekdays_rate_1=rate_values.get("weekdays_rate_1"),
+            weekdays_rate_2=rate_values.get("weekdays_rate_2"),
+            saturday_rate=rate_values.get("saturday_rate"),
+            sunday_ph_rate=rate_values.get("sunday_ph_rate"),
+            rate_source=rate_values.get("rate_source"),
+            rate_as_of=rate_values.get("rate_as_of"),
+            rate_valid_until=rate_values.get("rate_valid_until"),
+            is_central=bool(info.get("is_central", False)),
+            is_peak=bool(info.get("is_peak", False)),
         )
+
+    @staticmethod
+    def _current_rate_values(info: Mapping[str, Any]) -> dict[str, Any]:
+        rate_fields = (
+            "weekdays_rate_1",
+            "weekdays_rate_2",
+            "saturday_rate",
+            "sunday_ph_rate",
+        )
+        values = {field: info.get(field) for field in rate_fields}
+        if not any(values.values()):
+            return {**values, "rate_source": None, "rate_as_of": None, "rate_valid_until": None}
+
+        try:
+            as_of = date.fromisoformat(str(info.get("rate_as_of", ""))[:10])
+            age = (date.today() - as_of).days
+            valid_until_text = str(info.get("rate_valid_until", "") or "")
+            valid_until = date.fromisoformat(valid_until_text[:10]) if valid_until_text else None
+        except ValueError:
+            return {**values, "rate_source": None, "rate_as_of": None, "rate_valid_until": None}
+
+        if age < 0 or age > 60 or (valid_until is not None and valid_until < date.today()):
+            return {field: None for field in (*rate_fields, "rate_source", "rate_as_of", "rate_valid_until")}
+        return {
+            **values,
+            "rate_source": info.get("rate_source"),
+            "rate_as_of": info.get("rate_as_of"),
+            "rate_valid_until": info.get("rate_valid_until"),
+        }
 
     async def list_nearby(self, lat: float, lng: float, radius: int) -> list[CarparkAvailability]:
         return [

@@ -20,6 +20,15 @@ function isStaticAgencySource(carpark: Carpark): boolean {
   return carpark.source === 'jtc' || carpark.source === 'nparks';
 }
 
+function hasCustomRateSource(carpark: Carpark): boolean {
+  return carpark.source === 'lta'
+    || carpark.source === 'ura'
+    || carpark.source === 'nus'
+    || carpark.source === 'smu'
+    || carpark.source === 'parkingkaki'
+    || carpark.source === 'supplemental';
+}
+
 const DOWNTOWN_EAST_PRICING_NOTE =
   "Note: School holidays use the Fri–Sun tariff, but the app doesn't detect school-holiday dates automatically. The 9pm–5am free-parking offer applies only to Begonia Open Air Carpark.";
 
@@ -477,7 +486,7 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
   }
 
   // --- NON-HDB CUSTOM PARSABLE RATES ---
-  if (carpark.source === 'lta' || carpark.source === 'ura' || carpark.source === 'supplemental') {
+  if (hasCustomRateSource(carpark)) {
     const rateText = getTargetTextRate(carpark, day, now);
     const parsed = parseTextRate(rateText, hour, day, now.getMinutes());
 
@@ -563,7 +572,7 @@ export function calculateLiveRates(carpark: Carpark): LivePrices {
  * Returns Infinity when no comparable rate is known so unknown prices sort last.
  */
 export function getNumericLiveCarRate(carpark: Carpark): number {
-  if (carpark.source === 'lta' || carpark.source === 'ura' || carpark.source === 'supplemental') {
+  if (hasCustomRateSource(carpark)) {
     const now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Singapore' }));
     const parsed = parseTextRate(
       getTargetTextRate(carpark, now.getDay(), now),
@@ -614,7 +623,7 @@ export function generatePricingBreakdown(carpark: Carpark) {
     : "Short-term parking allowed Whole Day.";
 
   // --- NON-HDB RAW RATE DISPLAY ---
-  if (carpark.source === 'lta' || carpark.source === 'ura' || carpark.source === 'supplemental') {
+  if (hasCustomRateSource(carpark)) {
     return {
       car: [
         shortTermMsg,

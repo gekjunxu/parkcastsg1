@@ -56,9 +56,12 @@ class CarparkServiceTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, "prefixes must be unique"):
             CarparkService([self.hdb, self.lta, duplicate])
 
-    def test_source_priority_places_ura_between_lta_and_supplemental(self):
+    def test_source_priority_keeps_official_and_maintained_sources_ahead_of_legacy_supplemental(self):
         sources = [
             FakeSource("supplemental", [], id_prefix="SUPP_"),
+            FakeSource("parkingkaki", [], id_prefix="PK_"),
+            FakeSource("smu", [], id_prefix="SMU_"),
+            FakeSource("nus", [], id_prefix="NUS_"),
             FakeSource("ura", [], id_prefix="URA_"),
             FakeSource("lta", [], id_prefix="LTA_"),
             FakeSource("hdb", [], id_prefix=None),
@@ -66,7 +69,7 @@ class CarparkServiceTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertEqual(
             [source.source_name for source in CarparkService(sources).sources],
-            ["hdb", "lta", "ura", "supplemental"],
+            ["hdb", "lta", "ura", "nus", "smu", "parkingkaki", "supplemental"],
         )
 
     def setUp(self):

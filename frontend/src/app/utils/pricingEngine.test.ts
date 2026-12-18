@@ -151,6 +151,34 @@ test('keeps hourly rates comparable for cheapest sorting', () => {
   assert.equal(getNumericLiveCarRate(cp), 3)
 })
 
+test('parses maintained Parking Kaki rates as custom operator pricing', () => {
+  const cp = makeLtaCarpark('$3.00 per hr')
+  cp.id = 'PK_SGCM_TEST'
+  cp.source = 'parkingkaki' as unknown as Carpark['source']
+
+  assert.equal(calculateLiveRates(cp).car, '$3.00/hr')
+  assert.equal(getNumericLiveCarRate(cp), 3)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: $3.00 per hr'))
+})
+
+test('parses official SMU rates as custom operator pricing', () => {
+  const cp = makeLtaCarpark('0600-1759: $2.90 per hour')
+  cp.id = 'SMU_ADMINISTRATION'
+  cp.source = 'smu' as unknown as Carpark['source']
+
+  assert.equal(getNumericLiveCarRate(cp), 2.9)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 0600-1759: $2.90 per hour'))
+})
+
+test('parses official NUS per-minute rates as custom campus pricing', () => {
+  const cp = makeLtaCarpark('8.30am-7.30pm: $0.0214 per minute')
+  cp.id = 'NUS_13'
+  cp.source = 'nus' as unknown as Carpark['source']
+
+  assert.equal(getNumericLiveCarRate(cp), 1.284)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Daily: 8.30am-7.30pm: $0.0214 per minute'))
+})
+
 test('does not apply HDB rates to static URA records without pricing data', () => {
   const cp = makeLtaCarpark('')
   cp.id = 'URA_A0001'

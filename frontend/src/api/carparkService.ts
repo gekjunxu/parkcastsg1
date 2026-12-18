@@ -39,12 +39,15 @@ export interface NearbyCarpark {
   distance: number // metres
   night_parking: boolean | null
   car_park_type: string
-  source: 'hdb' | 'lta' | 'ura' | 'jtc' | 'nparks' | 'supplemental'
+  source: 'hdb' | 'lta' | 'ura' | 'nus' | 'smu' | 'jtc' | 'nparks' | 'parkingkaki' | 'supplemental'
   weekdays_rate_1: string | null
   weekdays_rate_2: string | null
   saturday_rate: string | null
   sunday_ph_rate: string | null
   rate_schedules?: NearbyRateSchedule[]
+  rate_source?: string | null
+  rate_as_of?: string | null
+  rate_valid_until?: string | null
   free_parking: string
   short_term_parking: string
   is_central: boolean
@@ -156,6 +159,9 @@ export function transformCarpark(raw: NearbyCarpark): Carpark {
         weekdaysRate2: raw.weekdays_rate_2 ?? undefined,
         saturdayRate: raw.saturday_rate ?? undefined,
         sundayPhRate: raw.sunday_ph_rate ?? undefined,
+        rateSource: raw.rate_source ?? undefined,
+        rateAsOf: raw.rate_as_of ?? undefined,
+        rateValidUntil: raw.rate_valid_until ?? undefined,
         rateSchedules: raw.rate_schedules?.map((schedule): CarparkRateSchedule => ({
           vehicleType: schedule.vehicle_type,
           startTime: schedule.start_time,

@@ -34,6 +34,9 @@ const rawCarpark: NearbyCarpark = {
   is_central: false,
   is_peak: false,
   availability_timestamp: null,
+  rate_source: 'NUS official campus map',
+  rate_as_of: '2026-12-18',
+  rate_valid_until: null,
   rate_schedules: [{
     vehicle_type: 'C',
     start_time: '07.00 AM',
@@ -123,6 +126,8 @@ test('maps unknown availability and walking distance without inventing a rate', 
   assert.equal(carpark.walkingMinutes, 2)
   assert.equal(carpark.hourlyRate, Number.POSITIVE_INFINITY)
   assert.equal(carpark.availabilityUpdatedAt, undefined)
+  assert.equal(carpark.rateSource, 'NUS official campus map')
+  assert.equal(carpark.rateAsOf, '2026-12-18')
 })
 
 test('maps typed URA rate schedules without discarding day fields', () => {

@@ -292,10 +292,16 @@ export function CarparkDetailPage() {
                     ? 'Live API from LTA DataMall'
                     : carpark.source === 'ura'
                       ? 'URA parking capacity catalogue'
+                      : carpark.source === 'nus'
+                        ? 'NUS official campus map catalogue'
+                      : carpark.source === 'smu'
+                        ? 'SMU official visitor-page catalogue'
                       : carpark.source === 'jtc'
                         ? 'JTC maintained parking catalogue'
                         : carpark.source === 'nparks'
                           ? 'NParks maintained parking catalogue'
+                          : carpark.source === 'parkingkaki'
+                            ? 'Parking Kaki supplemental catalogue'
                           : 'Live API from data.gov.sg'}
                 </p>
               </>

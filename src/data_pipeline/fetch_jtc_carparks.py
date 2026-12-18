@@ -137,7 +137,15 @@ def _load_existing_points() -> list[tuple[float, float]]:
     data_dir = REPO_ROOT / "backend" / "app" / "data"
     points: list[tuple[float, float]] = []
     points.extend(_load_points_from_csv(data_dir / "hdb_clean_coords.csv", "latitude", "longitude"))
-    for filename in ("lta_carparks.csv", "ura_carparks.csv", "supplemental_carparks.csv"):
+    for filename in (
+        "lta_carparks.csv",
+        "ura_carparks.csv",
+        "nus_carparks.csv",
+        "smu_carparks.csv",
+        "nparks_carparks.csv",
+        "parking_kaki_carparks.csv",
+        "supplemental_carparks.csv",
+    ):
         points.extend(_load_points_from_csv(data_dir / filename, "lat", "lng"))
     return points
 

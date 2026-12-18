@@ -10,6 +10,9 @@ database pipeline.
   LTA lookup CSV.
 - `fetch_ura_carparks.py`: downloads URA parking-place capacity and writes new
   car-capable URA records not already present in the LTA lookup.
+- `fetch_nus_carparks.py`: downloads the structured NUS campus-map carpark
+  endpoint, keeps `tbl=carpark` records inside Singapore, and parses the
+  published weekday/Saturday per-minute rate windows.
 - `fetch_jtc_carparks.py`: downloads the maintained [JTC Carpark Information
   catalogue](https://data.gov.sg/datasets/d_3b0c377cde41041c93f893d0a92e9fe7/view),
   converts SVY21 coordinates, and removes locations already covered by the
@@ -19,6 +22,17 @@ database pipeline.
   and [Parks feed](https://data.gov.sg/datasets/d_0542d48f0991541706b58059381a6eca/view),
   clusters lot-level carpark points into site-level records, and removes
   locations already covered by the bundled catalogues.
+- `fetch_smu_carparks.py`: parses the three public carparks and the dated
+  tariff tables from SMU's [official visitor page](https://www.smu.edu.sg/campus-life/visiting-smu).
+  It selects the tariff block active on refresh, so a future announced tariff
+  is not applied early. The checked-in fixture under `fixtures/` is useful when
+  SMU's bot protection blocks a maintenance machine; a normal refresh should
+  fetch the official page directly.
+- `fetch_parking_kaki_carparks.py`: downloads the public
+  [Parking Kaki inventory](https://parkingkaki.com/) and keeps only Singapore
+  non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
+  NParks, SMU, or the existing geocoded catalogue. It retains recent operator
+  rate text but removes rates with no date or rates older than 60 days.
 - `geocode_rates_carparks.py`: geocodes rate-catalogue entries that are not in
   the HDB or LTA datasets.
 - `generate_coords.py`: converts HDB SVY21 coordinates to WGS84.
@@ -64,11 +78,27 @@ Refresh both catalogues from the repository root:
 ```sh
 python src/data_pipeline/fetch_jtc_carparks.py
 python src/data_pipeline/fetch_nparks_carparks.py
+python src/data_pipeline/fetch_nus_carparks.py
+python src/data_pipeline/fetch_smu_carparks.py
+python src/data_pipeline/fetch_parking_kaki_carparks.py
 ```
 
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
-existing HDB, LTA, URA, supplemental, and (for NParks) JTC locations.
+existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, and (where relevant)
+SMU locations. Run the NUS refresh before the Parking Kaki refresh when both
+are being regenerated, so official NUS rows replace overlapping aggregator
+rows. Static rate-bearing sources also carry `rate_source`, `rate_as_of`,
+and optional `rate_valid_until` metadata; the runtime static adapter hides
+expired or older-than-60-day rates while retaining the location.
+
+Parking Kaki is a maintained public aggregator rather than a Singapore
+government dataset. Its location coverage is useful for private, mall,
+campus, and operator sites, but its rates remain advisory and should be
+checked against on-site signage. It does expose a separate live endpoint, but
+this release intentionally imports its inventory as static records: the live
+feed covers only a subset of the catalogue and does not make every private
+location availability-capable.
 
 ## Verified rate corrections
 
