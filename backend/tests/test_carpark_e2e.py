@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app.data.jtc_carpark_lookup import JTC_CARPARK_LOOKUP
 from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
 from app.data.nus_carpark_lookup import NUS_CARPARK_LOOKUP
+from app.data.openstreetmap_carpark_lookup import OPENSTREETMAP_CARPARK_LOOKUP
 from app.data.parking_kaki_carpark_lookup import PARKING_KAKI_CARPARK_LOOKUP
 from app.data.smu_carpark_lookup import SMU_CARPARK_LOOKUP
 from app.data.ura_carpark_lookup import URA_CARPARK_LOOKUP
@@ -40,6 +41,7 @@ class CarparkEndToEndTests(unittest.TestCase):
         smu_id = next(iter(SMU_CARPARK_LOOKUP))
         nus_id = next(iter(NUS_CARPARK_LOOKUP))
         parking_kaki_id = next(iter(PARKING_KAKI_CARPARK_LOOKUP))
+        osm_id = next(iter(OPENSTREETMAP_CARPARK_LOOKUP))
 
         with TestClient(app) as client:
             jtc_response = client.get(f"/api/v1/carparks/JTC_{jtc_id}")
@@ -47,17 +49,20 @@ class CarparkEndToEndTests(unittest.TestCase):
             smu_response = client.get(f"/api/v1/carparks/SMU_{smu_id}")
             nus_response = client.get(f"/api/v1/carparks/NUS_{nus_id}")
             parking_kaki_response = client.get(f"/api/v1/carparks/PK_{parking_kaki_id}")
+            osm_response = client.get(f"/api/v1/carparks/OSM_{osm_id}")
 
         self.assertEqual(jtc_response.status_code, 200)
         self.assertEqual(nparks_response.status_code, 200)
         self.assertEqual(smu_response.status_code, 200)
         self.assertEqual(nus_response.status_code, 200)
         self.assertEqual(parking_kaki_response.status_code, 200)
+        self.assertEqual(osm_response.status_code, 200)
         self.assertEqual(jtc_response.json()["source"], "jtc")
         self.assertEqual(nparks_response.json()["source"], "nparks")
         self.assertEqual(smu_response.json()["source"], "smu")
         self.assertEqual(nus_response.json()["source"], "nus")
         self.assertEqual(parking_kaki_response.json()["source"], "parkingkaki")
+        self.assertEqual(osm_response.json()["source"], "osm")
         self.assertEqual(jtc_response.json()["crowd_level"], "unknown")
         self.assertEqual(nparks_response.json()["crowd_level"], "unknown")
         self.assertEqual(smu_response.json()["rate_source"], "SMU official visitor page")
@@ -66,6 +71,7 @@ class CarparkEndToEndTests(unittest.TestCase):
         self.assertIsNone(nparks_response.json()["availability_timestamp"])
         self.assertIsNone(smu_response.json()["availability_timestamp"])
         self.assertIsNone(parking_kaki_response.json()["availability_timestamp"])
+        self.assertIsNone(osm_response.json()["availability_timestamp"])
 
 
 if __name__ == "__main__":

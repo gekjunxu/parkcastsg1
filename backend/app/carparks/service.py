@@ -19,6 +19,7 @@ from app.data.lta_rates_lookup import lookup_rate
 from app.data.jtc_carpark_lookup import JTC_CARPARK_LOOKUP
 from app.data.nparks_carpark_lookup import NPARKS_CARPARK_LOOKUP
 from app.data.nus_carpark_lookup import NUS_CARPARK_LOOKUP
+from app.data.openstreetmap_carpark_lookup import OPENSTREETMAP_CARPARK_LOOKUP
 from app.data.parking_kaki_carpark_lookup import PARKING_KAKI_CARPARK_LOOKUP
 from app.data.smu_carpark_lookup import SMU_CARPARK_LOOKUP
 from app.data.supplemental_carpark_lookup import SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP
@@ -34,7 +35,8 @@ _SOURCE_PRIORITY = {
     "jtc": 5,
     "nparks": 6,
     "parkingkaki": 7,
-    "supplemental": 8,
+    "osm": 8,
+    "supplemental": 9,
 }
 
 
@@ -116,6 +118,7 @@ def build_default_service() -> CarparkService:
             StaticCarparkSource("jtc", "JTC_", JTC_CARPARK_LOOKUP),
             StaticCarparkSource("nparks", "NPARKS_", NPARKS_CARPARK_LOOKUP),
             StaticCarparkSource("parkingkaki", "PK_", PARKING_KAKI_CARPARK_LOOKUP),
+            StaticCarparkSource("osm", "OSM_", OPENSTREETMAP_CARPARK_LOOKUP),
             SupplementalSource(SUPPLEMENTAL_CARPARK_LOOKUP, SUPPLEMENTAL_ID_LOOKUP, lookup_rate),
         ]
     )

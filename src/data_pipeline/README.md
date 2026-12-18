@@ -33,6 +33,12 @@ database pipeline.
   non-EV supplemental locations not already covered by HDB, LTA, URA, JTC,
   NParks, SMU, or the existing geocoded catalogue. It retains recent operator
   rate text but removes rates with no date or rates older than 60 days.
+- `fetch_openstreetmap_carparks.py`: queries named off-street
+  `amenity=parking` features from the maintained
+  [OpenStreetMap](https://www.openstreetmap.org/) map through bounded
+  Singapore-area Overpass queries. It excludes private/permit/resident,
+  street-side, drop-off, and vehicle-only facilities, removes locations
+  already covered by the other catalogues, and imports no rates or capacity.
 - `geocode_rates_carparks.py`: geocodes rate-catalogue entries that are not in
   the HDB or LTA datasets.
 - `generate_coords.py`: converts HDB SVY21 coordinates to WGS84.
@@ -81,16 +87,18 @@ python src/data_pipeline/fetch_nparks_carparks.py
 python src/data_pipeline/fetch_nus_carparks.py
 python src/data_pipeline/fetch_smu_carparks.py
 python src/data_pipeline/fetch_parking_kaki_carparks.py
+python src/data_pipeline/fetch_openstreetmap_carparks.py
 ```
 
 Review the generated CSV diff and run the full backend/frontend checks before
 committing. The refresh scripts use a 40-metre duplicate guard against the
-existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, and (where relevant)
-SMU locations. Run the NUS refresh before the Parking Kaki refresh when both
-are being regenerated, so official NUS rows replace overlapping aggregator
-rows. Static rate-bearing sources also carry `rate_source`, `rate_as_of`,
-and optional `rate_valid_until` metadata; the runtime static adapter hides
-expired or older-than-60-day rates while retaining the location.
+existing HDB, LTA, URA, supplemental, JTC, NParks, NUS, SMU, Parking Kaki,
+and OpenStreetMap locations. Run the NUS refresh before the Parking Kaki and
+OpenStreetMap refreshes when all are being regenerated, so official rows
+replace overlapping aggregator/map rows. Static rate-bearing sources also
+carry `rate_source`, `rate_as_of`, and optional `rate_valid_until` metadata;
+the runtime static adapter hides expired or older-than-60-day rates while
+retaining the location.
 
 Parking Kaki is a maintained public aggregator rather than a Singapore
 government dataset. Its location coverage is useful for private, mall,
@@ -99,6 +107,15 @@ checked against on-site signage. It does expose a separate live endpoint, but
 this release intentionally imports its inventory as static records: the live
 feed covers only a subset of the catalogue and does not make every private
 location availability-capable.
+
+OpenStreetMap is a community-maintained map released under the Open Data
+Commons Open Database License. Its parking tags describe mapped facilities,
+not an operator's current public-access policy. The adapter keeps
+`access=customers` locations because mall and campus parking may be available
+to visitors, but the UI deliberately shows unknown availability and rate data;
+users should confirm signage and access conditions on arrival. The Overpass
+servers are shared public services, so a refresh can require a retry or a
+locally supplied JSON response.
 
 ## Verified rate corrections
 

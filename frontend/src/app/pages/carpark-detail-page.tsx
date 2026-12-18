@@ -302,6 +302,8 @@ export function CarparkDetailPage() {
                           ? 'NParks maintained parking catalogue'
                           : carpark.source === 'parkingkaki'
                             ? 'Parking Kaki supplemental catalogue'
+                          : carpark.source === 'osm'
+                            ? 'OpenStreetMap mapped parking catalogue'
                           : 'Live API from data.gov.sg'}
                 </p>
               </>

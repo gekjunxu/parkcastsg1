@@ -200,6 +200,17 @@ test('does not invent HDB rates for maintained static agency records', () => {
   assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Rate data is not published'))
 })
 
+test('does not invent rates for OpenStreetMap location-only records', () => {
+  const cp = makeLtaCarpark('')
+  cp.id = 'OSM_NODE_1'
+  cp.name = 'OSM Carpark'
+  cp.source = 'osm' as unknown as Carpark['source']
+
+  assert.equal(calculateLiveRates(cp).car, 'Rate unavailable')
+  assert.equal(getNumericLiveCarRate(cp), Number.POSITIVE_INFINITY)
+  assert.ok(generatePricingBreakdown(cp).car.join('\n').includes('Rate data is not published'))
+})
+
 test('resolves weekend rates marked as the weekday schedule', () => {
   const cp = makeLtaCarpark('7am-6pm: $1.20 per hr')
   cp.weekdaysRate2 = '6pm-4am: $3.20 per entry; 4am-7am: $2.50 per hr'

@@ -130,6 +130,20 @@ test('maps unknown availability and walking distance without inventing a rate', 
   assert.equal(carpark.rateAsOf, '2026-12-18')
 })
 
+test('preserves the OpenStreetMap source for location-only records', () => {
+  const carpark = transformCarpark({
+    ...rawCarpark,
+    id: 'OSM_NODE_1',
+    source: 'osm',
+    rate_source: null,
+    rate_as_of: null,
+    rate_valid_until: null,
+  })
+
+  assert.equal(carpark.source, 'osm')
+  assert.equal(carpark.hourlyRate, Number.POSITIVE_INFINITY)
+})
+
 test('maps typed URA rate schedules without discarding day fields', () => {
   const carpark = transformCarpark(rawCarpark)
 

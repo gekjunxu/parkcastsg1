@@ -7,8 +7,8 @@ rate catalogue and runs without a database or machine-learning service.
 ## What it does
 
 - Searches Singapore destinations and postal codes with OneMap.
-- Shows nearby HDB, LTA DataMall, URA, NUS, SMU, JTC, NParks, Parking Kaki, and
-  supplemental carparks.
+- Shows nearby HDB, LTA DataMall, URA, NUS, SMU, JTC, NParks, Parking Kaki,
+  OpenStreetMap, and supplemental carparks.
 - Displays live availability where an upstream source provides it.
 - Calculates current HDB pricing and shows published commercial rates.
 - Sorts by cheapest, closest, most available, or available nearby. Available nearby prioritises live availability, then walking time; Most Available uses the reported free-lot count.
@@ -30,6 +30,7 @@ Browser
                 |-- bundled JTC parking catalogue
                 |-- bundled NParks site-level parking catalogue
                 |-- bundled Parking Kaki private/operator catalogue
+                |-- bundled OpenStreetMap mapped-parking catalogue
                 |-- data.gov.sg weather forecast
                 `-- bundled CSV rate and location catalogues
 ```
@@ -152,6 +153,11 @@ The bundled catalogues live in `backend/app/data/`:
   operator locations from the public Parking Kaki/SG Park Where inventory,
   excluding HDB/LTA/EV-only rows and coordinates already covered by the other
   catalogues. Its rate fields are optional and expire after 60 days.
+- `openstreetmap_carparks.csv`: named, off-street Singapore parking features
+  from OpenStreetMap, filtered through the Singapore administrative boundary
+  and deduplicated against the maintained catalogues. It is location-only:
+  capacity, live availability, public access, and rates remain unknown unless
+  another source publishes them.
 - `supplemental_carparks.csv`: rate-only carparks not covered by live sources.
 
 Rate completeness and freshness are more important than prediction accuracy for

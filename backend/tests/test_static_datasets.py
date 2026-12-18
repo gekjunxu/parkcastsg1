@@ -6,6 +6,7 @@ import unittest
 
 from src.data_pipeline.fetch_jtc_carparks import build_jtc_rows
 from src.data_pipeline.fetch_nparks_carparks import build_nparks_rows
+from src.data_pipeline.fetch_openstreetmap_carparks import build_openstreetmap_rows
 from src.data_pipeline.fetch_parking_kaki_carparks import build_parking_kaki_rows
 from src.data_pipeline.fetch_smu_carparks import parse_smu_page
 
@@ -21,6 +22,7 @@ class StaticDatasetTests(unittest.TestCase):
             "smu_carparks.csv",
             "nus_carparks.csv",
             "parking_kaki_carparks.csv",
+            "openstreetmap_carparks.csv",
         ):
             path = DATA_DIR / filename
             self.assertTrue(path.exists(), filename)
@@ -67,6 +69,11 @@ class StaticDatasetTests(unittest.TestCase):
         self.assertGreaterEqual(len(parking_kaki_rows), 800)
         self.assertTrue(all(not row["external_id"].startswith(("hdb:", "lta:", "ev:")) for row in parking_kaki_rows))
         self.assertTrue(any(row["name"] == "Sengkang Grand Mall" for row in parking_kaki_rows))
+
+        with (DATA_DIR / "openstreetmap_carparks.csv").open(encoding="utf-8", newline="") as handle:
+            osm_rows = list(csv.DictReader(handle))
+        self.assertTrue(all(row["external_id"].count("/") == 1 for row in osm_rows))
+        self.assertNotIn("weekdays_rate_1", osm_rows[0])
 
     def test_jtc_rows_transform_coordinates_and_remove_existing_locations(self):
         records = [

@@ -34,7 +34,7 @@ export interface Carpark {
     carparkType?: string;
     distance: number; // in meters
     nightParking?: boolean | null;
-    source?: 'hdb' | 'lta' | 'ura' | 'nus' | 'smu' | 'jtc' | 'nparks' | 'parkingkaki' | 'supplemental'; // data source
+    source?: 'hdb' | 'lta' | 'ura' | 'nus' | 'smu' | 'jtc' | 'nparks' | 'parkingkaki' | 'osm' | 'supplemental'; // data source
     // Parking rates from maintained rate sources — only populated when a source
     // publishes a monetary rate; JTC and NParks metadata intentionally stay unknown.
     // where a name match was found; undefined means "data not available".
